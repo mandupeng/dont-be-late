@@ -1,5 +1,4 @@
 import {
-  Badge,
   Box,
   Button,
   Container,
@@ -37,7 +36,7 @@ export function EnterprisePage() {
       if (!activeToken) {
         const auth = await apiRequest<{ token: string; user: any }>('/auth/google', {
           method: 'POST',
-          body: JSON.stringify({ email: 'employee@company.com', name: 'Alex Kim' })
+          body: JSON.stringify({ email: 'employee@company.com', name: '김태희' })
         });
         setAuth(auth.token, auth.user);
         activeToken = auth.token;
@@ -59,7 +58,7 @@ export function EnterprisePage() {
       setReceiptData({
         id: demoId,
         company_name: companyName,
-        employeeName: user?.name || 'Alex Kim',
+        employeeName: user?.name || '김태희',
         employeeEmail: user?.email || 'employee@company.com',
         amount: currency === 'KRW' ? 19000 : currency === 'JPY' ? 2200 : 1499,
         currency,
@@ -68,193 +67,180 @@ export function EnterprisePage() {
     }
   };
 
-  const handleDownloadProof = () => {
-    window.print();
-  };
-
   return (
-    <Container maxW="1040px" py={{ base: 12, md: 20 }} px={{ base: 4, md: 6 }}>
-      <Stack gap={5} mb={14} className="no-print">
-        <Badge
-          alignSelf="flex-start"
-          px={3.5}
-          py={1}
-          borderRadius="9999px"
-          bg="rgba(48, 209, 88, 0.14)"
-          color="#30d158"
-          fontWeight="700"
-        >
-          {t('enterprise.badge')}
-        </Badge>
+    <Container maxW="1040px" py={{ base: 10, md: 16 }} px={{ base: 4, md: 8 }}>
+      <Stack gap={4} mb={12} className="no-print">
+        <Text fontSize="13px" fontWeight="600" color="var(--dbl-accent)">
+          Enterprise · 팀 및 기업용
+        </Text>
         <Heading
-          fontSize={{ base: '34px', md: '56px' }}
-          fontWeight="800"
-          letterSpacing="-0.03em"
-          lineHeight="1.12"
+          fontSize={{ base: '30px', md: '44px' }}
+          fontWeight="700"
+          letterSpacing="-0.02em"
+          lineHeight="1.2"
           whiteSpace="pre-line"
         >
           {t('enterprise.title')}
         </Heading>
-        <Text fontSize={{ base: 'md', md: 'xl' }} color="var(--dbl-muted)" maxW="740px" lineHeight="1.6">
+        <Text fontSize="16px" color="var(--dbl-secondary)" maxW="680px" lineHeight="1.65">
           {t('enterprise.subtitle')}
         </Text>
       </Stack>
 
-      <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={14} className="no-print">
+      <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={12} className="no-print">
         {[
           {
-            icon: <Timer size={26} color="#30d158" />,
+            icon: <Timer size={18} strokeWidth={1.5} />,
             title: t('enterprise.feature1Title'),
             desc: t('enterprise.feature1Desc')
           },
           {
-            icon: <Focus size={26} color="#2997ff" />,
+            icon: <Focus size={18} strokeWidth={1.5} />,
             title: t('enterprise.feature2Title'),
             desc: t('enterprise.feature2Desc')
           },
           {
-            icon: <FileCheck2 size={26} color="#bf5af2" />,
+            icon: <FileCheck2 size={18} strokeWidth={1.5} />,
             title: t('enterprise.feature3Title'),
             desc: t('enterprise.feature3Desc')
           }
         ].map((item, i) => (
           <Box
             key={i}
-            p={7}
-            borderRadius="24px"
+            p={6}
+            borderRadius="16px"
             bg="var(--dbl-surface)"
-            border="1px solid rgba(128,128,128,0.18)"
+            border="1px solid var(--dbl-border)"
           >
-            {item.icon}
-            <Heading size="md" mt={4} mb={2}>
+            <Box color="var(--dbl-secondary)" mb={3}>
+              {item.icon}
+            </Box>
+            <Heading fontSize="17px" fontWeight="600" mb={2}>
               {item.title}
             </Heading>
-            <Text fontSize="sm" color="var(--dbl-muted)" lineHeight="1.6">
+            <Text fontSize="14px" color="var(--dbl-secondary)" lineHeight="1.65">
               {item.desc}
             </Text>
           </Box>
         ))}
       </SimpleGrid>
 
-      {/* Enterprise Activation & Receipt Generator */}
       <Box
         p={{ base: 6, md: 8 }}
-        borderRadius="28px"
+        borderRadius="16px"
         bg="var(--dbl-surface)"
-        border="1px solid rgba(48, 209, 88, 0.35)"
+        border="1px solid var(--dbl-border)"
         className="no-print"
         mb={10}
       >
         <Flex direction={{ base: 'column', md: 'row' }} gap={4} align={{ md: 'flex-end' }}>
           <Box flex={1}>
-            <Text fontSize="xs" fontWeight="600" color="var(--dbl-muted)" mb={2}>
-              <HStack gap={1.5}>
-                <Building2 size={14} />
-                <Text>{t('enterprise.companyInput')}</Text>
-              </HStack>
-            </Text>
+            <HStack gap={1.5} mb={2} color="var(--dbl-secondary)">
+              <Building2 size={15} strokeWidth={1.5} />
+              <Text fontSize="13px" fontWeight="500">
+                {t('enterprise.companyInput')}
+              </Text>
+            </HStack>
             <Input
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              borderRadius="12px"
-              h="48px"
+              borderRadius="10px"
+              borderColor="var(--dbl-border)"
+              h="42px"
             />
           </Box>
           <Button
-            h="48px"
-            px={7}
-            borderRadius="9999px"
-            bg="#30d158"
-            color="#001f0d"
-            fontWeight="700"
+            h="42px"
+            px={6}
+            borderRadius="10px"
+            bg="var(--dbl-accent)"
+            color="white"
+            fontWeight="500"
             onClick={handleActivateEnterprise}
           >
             {t('enterprise.buySeat')}
           </Button>
           {receiptData && (
             <Button
-              h="48px"
-              px={6}
-              borderRadius="9999px"
+              h="42px"
+              px={5}
+              borderRadius="10px"
               variant="outline"
-              borderColor="#30d158"
-              color="#30d158"
-              onClick={handleDownloadProof}
+              borderColor="var(--dbl-border)"
+              onClick={() => window.print()}
             >
-              <Download size={16} style={{ marginRight: '8px' }} />
+              <Download size={15} strokeWidth={1.5} style={{ marginRight: '8px' }} />
               {t('enterprise.downloadProof')}
             </Button>
           )}
         </Flex>
       </Box>
 
-      {/* Printable Company Reimbursement Certificate */}
       {(receiptData || lastReceiptId) && (
-        <Box
-          p={8}
-          borderRadius="20px"
-          bg="white"
-          color="#111111"
-          border="2px solid #111111"
-          boxShadow="0 16px 40px rgba(0,0,0,0.18)"
-        >
-          <Flex justify="space-between" align="flex-start" borderBottom="2px solid #111" pb={4} mb={6}>
+        <Box p={8} borderRadius="16px" bg="white" color="#141417" border="1px solid #d4d4dc">
+          <Flex justify="space-between" align="flex-start" borderBottom="1px solid #e4e4ea" pb={4} mb={6}>
             <Box>
-              <Heading size="lg">이용 확인서 및 결제 영수증 (Enterprise Proof)</Heading>
-              <Text fontSize="xs" color="#555">
-                Don&apos;t Be Late Inc. — ADHD Time-Focus &amp; Productivity Software
+              <Heading fontSize="20px" fontWeight="700">
+                이용 확인서 및 결제 영수증
+              </Heading>
+              <Text fontSize="13px" color="#6e6e78" mt={1}>
+                Don&apos;t Be Late Inc. — 업무 능률 및 시간 관리 소프트웨어
               </Text>
             </Box>
-            <Badge bg="#111" color="white" px={3} py={1}>
-              PAID
-            </Badge>
+            <Text fontSize="12px" fontWeight="600" px={2.5} py={1} borderRadius="6px" bg="#f1f1f4">
+              결제 완료
+            </Text>
           </Flex>
 
-          <SimpleGrid columns={2} gap={4} fontSize="sm" mb={6}>
+          <SimpleGrid columns={2} gap={4} fontSize="14px" mb={6}>
             <Box>
-              <Text color="#666" fontSize="xs">
-                영수증 번호 (Receipt ID)
+              <Text color="#6e6e78" fontSize="12px">
+                영수증 번호
               </Text>
-              <Text fontWeight="700">{receiptData?.id || lastReceiptId}</Text>
+              <Text fontWeight="600" className="tabular-nums">
+                {receiptData?.id || lastReceiptId}
+              </Text>
             </Box>
             <Box>
-              <Text color="#666" fontSize="xs">
-                발행 일자 (Date)
+              <Text color="#6e6e78" fontSize="12px">
+                발행 일자
               </Text>
-              <Text fontWeight="700">{new Date(receiptData?.created_at || Date.now()).toLocaleDateString()}</Text>
+              <Text fontWeight="600" className="tabular-nums">
+                {new Date(receiptData?.created_at || Date.now()).toLocaleDateString('ko-KR')}
+              </Text>
             </Box>
             <Box>
-              <Text color="#666" fontSize="xs">
-                소속 기업 (Company)
+              <Text color="#6e6e78" fontSize="12px">
+                소속 기업
               </Text>
-              <Text fontWeight="700">{receiptData?.company_name || companyName}</Text>
+              <Text fontWeight="600">{receiptData?.company_name || companyName}</Text>
             </Box>
             <Box>
-              <Text color="#666" fontSize="xs">
-                사용자 (Employee)
+              <Text color="#6e6e78" fontSize="12px">
+                사용자
               </Text>
-              <Text fontWeight="700">
+              <Text fontWeight="600">
                 {receiptData?.employeeName} ({receiptData?.employeeEmail})
               </Text>
             </Box>
             <Box>
-              <Text color="#666" fontSize="xs">
-                결제 금액 (Amount)
+              <Text color="#6e6e78" fontSize="12px">
+                결제 금액
               </Text>
-              <Text fontWeight="800" fontSize="lg">
+              <Text fontWeight="700" fontSize="18px" className="tabular-nums">
                 {formatPrice(receiptData?.amount || 19000, (receiptData?.currency as any) || currency)}
               </Text>
             </Box>
             <Box>
-              <Text color="#666" fontSize="xs">
-                용도 (Purpose)
+              <Text color="#6e6e78" fontSize="12px">
+                용도
               </Text>
-              <Text fontWeight="600">업무 능률 향상 및 시간 관리 소프트웨어 구독</Text>
+              <Text fontWeight="500">임직원 시간 관리 및 집중력 향상 소프트웨어 구독</Text>
             </Box>
           </SimpleGrid>
 
-          <Text fontSize="xs" color="#666" borderTop="1px solid #ddd" pt={4}>
-            본 문서는 기업의 임직원 생산성·복지 비용 증빙을 위해 Don&apos;t Be Late 시스템에서 자동 발급되었습니다.
+          <Text fontSize="12px" color="#6e6e78" borderTop="1px solid #e4e4ea" pt={4}>
+            본 문서는 기업의 임직원 생산성·복지 비용 증빙을 위해 Don&apos;t Be Late 시스템에서 발급되었습니다.
           </Text>
         </Box>
       )}

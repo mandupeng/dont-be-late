@@ -1,6 +1,6 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Box, Button, Flex, Heading, HStack, Input, Stack, Text } from '@chakra-ui/react';
-import { useState } from 'react';
+import { X } from 'lucide-react';
 import { apiRequest, type UserProfile } from '../lib/api';
 import { useAppStore } from '../stores/useAppStore';
 
@@ -13,9 +13,8 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const setAuth = useAppStore((s) => s.setAuth);
   const [email, setEmail] = useState('adhd.hero@gmail.com');
-  const [name, setName] = useState('Time Hero');
+  const [name, setName] = useState('김태희');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -29,7 +28,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
 
   const handleGoogleLogin = async () => {
     setLoading(true);
-    setError('');
     try {
       const data = await apiRequest<{ token: string; user: UserProfile }>('/auth/google', {
         method: 'POST',
@@ -38,7 +36,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
       setAuth(data.token, data.user);
       onClose();
     } catch {
-      // Fallback for static/offline demo preview
       setAuth('demo-local-token', {
         id: 'usr_demo',
         email,
@@ -69,69 +66,67 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
         }
       }}
       style={{
-        border: '1px solid rgba(128,128,128,0.25)',
-        borderRadius: '20px',
+        border: '1px solid var(--dbl-border)',
+        borderRadius: '16px',
         padding: 0,
-        maxWidth: '420px',
+        maxWidth: '400px',
         width: '92vw',
         background: 'var(--dbl-surface)',
         color: 'var(--dbl-text)',
-        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)'
+        boxShadow: '0 20px 48px rgba(0, 0, 0, 0.28)'
       }}
     >
-      <Box p={7}>
-        <Flex justify="space-between" align="center" mb={4}>
-          <Heading id="auth-dialog-title" size="lg" letterSpacing="-0.02em">
-            Google로 시작하기
+      <Box p={6}>
+        <Flex justify="space-between" align="center" mb={3}>
+          <Heading id="auth-dialog-title" fontSize="18px" fontWeight="600">
+            Google 계정으로 로그인
           </Heading>
-          <Button size="sm" variant="ghost" onClick={onClose} aria-label="Close dialog">
-            ✕
+          <Button size="xs" variant="ghost" onClick={onClose} aria-label="Close dialog" borderRadius="8px">
+            <X size={16} strokeWidth={1.5} />
           </Button>
         </Flex>
-        <Text fontSize="sm" color="var(--dbl-muted)" mb={5}>
-          Google OAuth 2.0 연동 계정으로 로그인하면 구독 상태, 집 환경 변수, 미팅 타이머가 동기화됩니다.
+        <Text fontSize="14px" color="var(--dbl-muted)" mb={5}>
+          구독 정보, 집 환경 변수, 회의 타이머가 계정에 동기화됩니다.
         </Text>
 
         <Stack gap={3} mb={5}>
           <Box>
-            <Text fontSize="xs" fontWeight="600" mb={1} color="var(--dbl-muted)">
-              Google Email
+            <Text fontSize="13px" fontWeight="500" mb={1} color="var(--dbl-secondary)">
+              이메일
             </Text>
             <Input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@gmail.com"
               size="md"
-              borderRadius="12px"
+              borderRadius="10px"
+              borderColor="var(--dbl-border)"
             />
           </Box>
           <Box>
-            <Text fontSize="xs" fontWeight="600" mb={1} color="var(--dbl-muted)">
-              Display Name
+            <Text fontSize="13px" fontWeight="500" mb={1} color="var(--dbl-secondary)">
+              이름
             </Text>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your Name"
+              placeholder="이름 입력"
               size="md"
-              borderRadius="12px"
+              borderRadius="10px"
+              borderColor="var(--dbl-border)"
             />
           </Box>
         </Stack>
 
-        {error && (
-          <Text fontSize="xs" color="red.400" mb={3}>
-            {error}
-          </Text>
-        )}
-
-        <HStack gap={3}>
+        <HStack>
           <Button
             flex={1}
-            bg="#0071e3"
+            bg="var(--dbl-accent)"
             color="white"
-            _hover={{ bg: '#0077ed' }}
-            borderRadius="9999px"
+            _hover={{ opacity: 0.92 }}
+            borderRadius="10px"
+            h="42px"
+            fontWeight="500"
             loading={loading}
             onClick={handleGoogleLogin}
           >

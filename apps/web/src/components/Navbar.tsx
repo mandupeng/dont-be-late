@@ -23,6 +23,7 @@ export function Navbar() {
     const order = ['ko', 'en', 'ja'];
     const next = order[(order.indexOf(i18n.language) + 1) % order.length];
     i18n.changeLanguage(next);
+    document.documentElement.lang = next;
   };
 
   return (
@@ -34,25 +35,25 @@ export function Navbar() {
         top={0}
         zIndex={50}
         borderBottom="1px solid"
-        borderColor="rgba(128,128,128,0.16)"
+        borderColor="var(--dbl-border)"
         style={{
-          backdropFilter: 'saturate(180%) blur(20px)',
+          backdropFilter: 'saturate(160%) blur(16px)',
           backgroundColor:
-            colorMode === 'dark' ? 'rgba(0, 0, 0, 0.72)' : 'rgba(251, 251, 253, 0.78)'
+            colorMode === 'dark' ? 'rgba(14, 14, 17, 0.82)' : 'rgba(248, 248, 250, 0.86)'
         }}
       >
-        <Container maxW="1120px" px={{ base: 4, md: 6 }}>
-          <Flex h="60px" align="center" justify="space-between" gap={4}>
+        <Container maxW="1120px" px={{ base: 4, md: 8 }}>
+          <Flex h="56px" align="center" justify="space-between" gap={4}>
             <RouterLink to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
               <HStack gap={2}>
-                <Clock size={20} color="#0071e3" />
-                <Text fontWeight="700" fontSize="md" letterSpacing="-0.02em">
+                <Clock size={18} strokeWidth={1.5} color="var(--dbl-accent)" />
+                <Text fontWeight="600" fontSize="15px" letterSpacing="-0.01em">
                   {t('brand')}
                 </Text>
               </HStack>
             </RouterLink>
 
-            <HStack gap={{ base: 2, md: 6 }} display={{ base: 'none', md: 'flex' }}>
+            <HStack gap={6} display={{ base: 'none', md: 'flex' }}>
               {navItems.map((item) => {
                 const active = location.pathname === item.to;
                 return (
@@ -64,7 +65,7 @@ export function Navbar() {
                       fontSize: '14px',
                       fontWeight: active ? 600 : 400,
                       color: active ? 'var(--dbl-text)' : 'var(--dbl-muted)',
-                      transition: 'color 0.2s ease'
+                      transition: 'color 0.15s ease'
                     }}
                   >
                     {item.label}
@@ -78,12 +79,13 @@ export function Navbar() {
                 size="xs"
                 variant="ghost"
                 onClick={cycleLang}
-                borderRadius="9999px"
+                borderRadius="8px"
                 aria-label="Switch language"
+                color="var(--dbl-secondary)"
               >
-                <Globe size={14} />
-                <Text ml={1} fontSize="xs" textTransform="uppercase">
-                  {i18n.language}
+                <Globe size={15} strokeWidth={1.5} />
+                <Text ml={1.5} fontSize="12px">
+                  {i18n.language.toUpperCase()}
                 </Text>
               </Button>
 
@@ -91,31 +93,33 @@ export function Navbar() {
                 size="xs"
                 variant="ghost"
                 onClick={toggleColorMode}
-                borderRadius="9999px"
+                borderRadius="8px"
                 aria-label="Toggle color mode"
+                color="var(--dbl-secondary)"
               >
-                {colorMode === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                {colorMode === 'dark' ? <Sun size={15} strokeWidth={1.5} /> : <Moon size={15} strokeWidth={1.5} />}
               </Button>
 
               {user ? (
                 <HStack gap={2}>
-                  <Text fontSize="xs" color="var(--dbl-muted)" display={{ base: 'none', sm: 'block' }}>
+                  <Text fontSize="13px" color="var(--dbl-secondary)" display={{ base: 'none', sm: 'block' }}>
                     {user.name}
                   </Text>
-                  <Button size="xs" variant="outline" borderRadius="9999px" onClick={logout}>
+                  <Button size="xs" variant="outline" borderRadius="8px" borderColor="var(--dbl-border)" onClick={logout}>
                     {t('nav.logout')}
                   </Button>
                 </HStack>
               ) : (
                 <Button
                   size="sm"
-                  bg="#0071e3"
+                  bg="var(--dbl-accent)"
                   color="white"
-                  _hover={{ bg: '#0077ed' }}
-                  borderRadius="9999px"
-                  px={4}
-                  fontSize="xs"
-                  fontWeight="600"
+                  _hover={{ opacity: 0.92 }}
+                  borderRadius="8px"
+                  px={3.5}
+                  h="34px"
+                  fontSize="13px"
+                  fontWeight="500"
                   onClick={() => setAuthOpen(true)}
                 >
                   {t('nav.login')}

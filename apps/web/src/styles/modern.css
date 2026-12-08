@@ -1,42 +1,56 @@
 :root {
   color-scheme: light dark;
 
-  --dbl-bg-light: #fbfbfd;
-  --dbl-bg-dark: #000000;
+  --dbl-bg-light: #f8f8fa;
+  --dbl-bg-dark: #0e0e11;
   --dbl-surface-light: #ffffff;
-  --dbl-surface-dark: #111114;
-  --dbl-text-light: #1d1d1f;
-  --dbl-text-dark: #f5f5f7;
-  --dbl-muted-light: #6e6e73;
-  --dbl-muted-dark: #a1a1a6;
-  --dbl-accent-light: #0071e3;
-  --dbl-accent-dark: #2997ff;
+  --dbl-surface-dark: #16161a;
+  --dbl-surface-2-light: #f1f1f4;
+  --dbl-surface-2-dark: #1d1d22;
+  --dbl-text-light: #141417;
+  --dbl-text-dark: #f2f2f5;
+  --dbl-secondary-light: #4a4a52;
+  --dbl-secondary-dark: #b4b4be;
+  --dbl-muted-light: #6e6e78;
+  --dbl-muted-dark: #858590;
+  --dbl-border-light: rgba(20, 20, 23, 0.1);
+  --dbl-border-dark: rgba(242, 242, 245, 0.1);
+  --dbl-accent-light: #0066cc;
+  --dbl-accent-dark: #3b9eff;
 
   --dbl-bg: var(--dbl-bg-light);
   --dbl-surface: var(--dbl-surface-light);
+  --dbl-surface-2: var(--dbl-surface-2-light);
   --dbl-text: var(--dbl-text-light);
+  --dbl-secondary: var(--dbl-secondary-light);
   --dbl-muted: var(--dbl-muted-light);
+  --dbl-border: var(--dbl-border-light);
   --dbl-accent: var(--dbl-accent-light);
 
   @media (prefers-color-scheme: dark) {
     --dbl-bg: var(--dbl-bg-dark);
     --dbl-surface: var(--dbl-surface-dark);
+    --dbl-surface-2: var(--dbl-surface-2-dark);
     --dbl-text: var(--dbl-text-dark);
+    --dbl-secondary: var(--dbl-secondary-dark);
     --dbl-muted: var(--dbl-muted-dark);
+    --dbl-border: var(--dbl-border-dark);
     --dbl-accent: var(--dbl-accent-dark);
   }
 
   @supports (color: light-dark(white, black)) {
     --dbl-bg: light-dark(var(--dbl-bg-light), var(--dbl-bg-dark));
     --dbl-surface: light-dark(var(--dbl-surface-light), var(--dbl-surface-dark));
+    --dbl-surface-2: light-dark(var(--dbl-surface-2-light), var(--dbl-surface-2-dark));
     --dbl-text: light-dark(var(--dbl-text-light), var(--dbl-text-dark));
+    --dbl-secondary: light-dark(var(--dbl-secondary-light), var(--dbl-secondary-dark));
     --dbl-muted: light-dark(var(--dbl-muted-light), var(--dbl-muted-dark));
+    --dbl-border: light-dark(var(--dbl-border-light), var(--dbl-border-dark));
     --dbl-accent: light-dark(var(--dbl-accent-light), var(--dbl-accent-dark));
   }
 
   accent-color: var(--dbl-accent);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard Variable", "Pretendard",
-    "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 }
 
 html[data-theme='light'] {
@@ -51,8 +65,20 @@ body {
   margin: 0;
   background-color: var(--dbl-bg);
   color: var(--dbl-text);
+  line-height: 1.6;
+  letter-spacing: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Native <dialog> modal scroll containment (Modern Web Guidance) */
@@ -63,8 +89,8 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(6px);
 }
 
 /* Scroll-driven entry reveal respecting reduced-motion */
@@ -73,18 +99,18 @@ dialog::backdrop {
     @keyframes dbl-scroll-reveal {
       from {
         opacity: 0;
-        transform: translateY(28px) scale(0.98);
+        transform: translateY(16px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
 
     .scroll-reveal {
-      animation: dbl-scroll-reveal auto linear both;
+      animation: dbl-scroll-reveal auto cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-timeline: view(block);
-      animation-range: entry 0% entry 40%;
+      animation-range: entry 0% entry 32%;
     }
   }
 }

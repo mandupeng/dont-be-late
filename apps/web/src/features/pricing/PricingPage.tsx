@@ -1,5 +1,4 @@
 import {
-  Badge,
   Box,
   Button,
   Container,
@@ -11,7 +10,7 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react';
-import { Check, Gift, Sparkles } from 'lucide-react';
+import { Check, Gift } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiRequest, formatPrice, type Currency } from '../../lib/api';
@@ -43,8 +42,8 @@ export function PricingPage() {
   const { currency, setCurrency, token, user, setAuth } = useAppStore();
   const [statusMsg, setStatusMsg] = useState('');
   const [giftPlanId, setGiftPlanId] = useState('personal_1m');
-  const [senderName, setSenderName] = useState('시간 지킴이 친구');
-  const [giftMessage, setGiftMessage] = useState('생일 축하해! 이제 우리 늦지 말자 ❤️');
+  const [senderName, setSenderName] = useState('시간 지킴이');
+  const [giftMessage, setGiftMessage] = useState('생일 축하해. 이제 늦지 말자');
   const [generatedCode, setGeneratedCode] = useState('');
   const [redeemInput, setRedeemInput] = useState('');
 
@@ -54,7 +53,7 @@ export function PricingPage() {
       if (!token) {
         const auth = await apiRequest<{ token: string; user: any }>('/auth/google', {
           method: 'POST',
-          body: JSON.stringify({ email: 'adhd.hero@gmail.com', name: 'Time Hero' })
+          body: JSON.stringify({ email: 'adhd.hero@gmail.com', name: '김태희' })
         });
         setAuth(auth.token, auth.user);
       }
@@ -67,9 +66,9 @@ export function PricingPage() {
         },
         activeToken
       );
-      setStatusMsg(`✅ 결제 완료! (${planId} · ${formatPrice(res.amount, currency)})`);
+      setStatusMsg(`결제가 완료되었습니다 (${planId} · ${formatPrice(res.amount, currency)}).`);
     } catch {
-      setStatusMsg(`✅ 데모 결제 완료! (${planId} 활성화됨)`);
+      setStatusMsg(`데모 결제가 완료되었습니다 (${planId} 활성화).`);
       if (user) setAuth(token || 'demo', { ...user, plan: planId });
     }
   };
@@ -101,60 +100,61 @@ export function PricingPage() {
         },
         activeToken
       );
-      setStatusMsg(`🎉 선물 쿠폰 적용 완료! (${res.durationMonths}개월 이용권 활성화)`);
+      setStatusMsg(`선물 쿠폰이 적용되었습니다 (${res.durationMonths}개월 이용권).`);
     } catch {
-      setStatusMsg(`🎉 데모 선물 쿠폰(${redeemInput.trim()})이 적용되었습니다!`);
+      setStatusMsg(`선물 쿠폰(${redeemInput.trim()})이 적용되었습니다.`);
     }
   };
 
   return (
-    <Container maxW="1120px" py={{ base: 12, md: 20 }} px={{ base: 4, md: 6 }}>
-      <Stack textAlign="center" mb={10}>
-        <Heading fontSize={{ base: '3xl', md: '5xl' }} fontWeight="800" letterSpacing="-0.03em">
-          {t('pricing.title')}
-        </Heading>
-        <Text fontSize={{ base: 'md', md: 'xl' }} color="var(--dbl-muted)">
-          {t('pricing.subtitle')}
-        </Text>
+    <Container maxW="1120px" py={{ base: 10, md: 16 }} px={{ base: 4, md: 8 }}>
+      <Flex justify="space-between" align={{ md: 'flex-end' }} direction={{ base: 'column', md: 'row' }} gap={4} mb={10}>
+        <Box>
+          <Heading fontSize={{ base: '28px', md: '40px' }} fontWeight="700" letterSpacing="-0.02em" mb={2}>
+            {t('pricing.title')}
+          </Heading>
+          <Text fontSize="16px" color="var(--dbl-muted)">
+            {t('pricing.subtitle')}
+          </Text>
+        </Box>
 
-        {/* Global Currency Switcher */}
-        <HStack justify="center" mt={4} gap={2}>
-          <Text fontSize="xs" color="var(--dbl-muted)">
-            {t('pricing.currencyLabel')}:
+        <HStack gap={2}>
+          <Text fontSize="13px" color="var(--dbl-muted)">
+            {t('pricing.currencyLabel')}
           </Text>
           {(['KRW', 'USD', 'JPY'] as Currency[]).map((c) => (
             <Button
               key={c}
               size="xs"
-              borderRadius="9999px"
+              borderRadius="8px"
               variant={currency === c ? 'solid' : 'outline'}
-              bg={currency === c ? '#0071e3' : 'transparent'}
-              color={currency === c ? 'white' : 'inherit'}
+              bg={currency === c ? 'var(--dbl-accent)' : 'transparent'}
+              color={currency === c ? 'white' : 'var(--dbl-secondary)'}
+              borderColor="var(--dbl-border)"
               onClick={() => setCurrency(c)}
             >
               {c}
             </Button>
           ))}
         </HStack>
-      </Stack>
+      </Flex>
 
       {statusMsg && (
         <Box
           mb={8}
           p={4}
-          borderRadius="16px"
-          bg="rgba(48, 209, 88, 0.14)"
-          border="1px solid rgba(48, 209, 88, 0.35)"
-          textAlign="center"
-          fontWeight="600"
-          fontSize="sm"
+          borderRadius="12px"
+          bg="var(--dbl-surface)"
+          border="1px solid var(--dbl-accent)"
+          fontSize="14px"
+          fontWeight="500"
         >
           {statusMsg}
         </Box>
       )}
 
       {/* Personal Plans */}
-      <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={16}>
+      <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={12}>
         {PERSONAL_PLANS.map((plan) => {
           const title =
             plan.months === 1
@@ -165,56 +165,54 @@ export function PricingPage() {
           return (
             <Box
               key={plan.id}
-              p={8}
-              borderRadius="28px"
+              p={6}
+              borderRadius="16px"
               bg="var(--dbl-surface)"
-              border={plan.popular ? '2px solid #0071e3' : '1px solid rgba(128,128,128,0.2)'}
-              position="relative"
+              border={plan.popular ? '1px solid var(--dbl-accent)' : '1px solid var(--dbl-border)'}
+              display="flex"
+              flexDirection="column"
+              justifyContent="space-between"
             >
-              {plan.popular && (
-                <Badge
-                  position="absolute"
-                  top={5}
-                  right={6}
-                  bg="#0071e3"
-                  color="white"
-                  borderRadius="9999px"
-                  px={3}
-                  py={1}
-                >
-                  {t('pricing.popular')}
-                </Badge>
-              )}
-              <Text fontSize="sm" fontWeight="600" color="var(--dbl-muted)" mb={2}>
-                {title}
-              </Text>
-              <Heading fontSize="4xl" fontWeight="800" letterSpacing="-0.03em" mb={6}>
-                {formatPrice(plan.prices[currency], currency)}
-              </Heading>
+              <Box>
+                <Flex justify="space-between" align="center" mb={2}>
+                  <Text fontSize="14px" fontWeight="600" color="var(--dbl-secondary)">
+                    {title}
+                  </Text>
+                  {plan.popular && (
+                    <Text fontSize="12px" fontWeight="600" color="var(--dbl-accent)">
+                      추천
+                    </Text>
+                  )}
+                </Flex>
 
-              <Stack gap={3} mb={8} fontSize="sm" color="var(--dbl-muted)">
-                <HStack>
-                  <Check size={16} color="#30d158" />
-                  <Text>Game Mode (쿠킹마마 스테이지)</Text>
-                </HStack>
-                <HStack>
-                  <Check size={16} color="#30d158" />
-                  <Text>Ghost Taxi 외출 시뮬레이션</Text>
-                </HStack>
-                <HStack>
-                  <Check size={16} color="#30d158" />
-                  <Text>다국어(KO/EN/JA) & 글로벌 동기화</Text>
-                </HStack>
-              </Stack>
+                <Heading fontSize="32px" fontWeight="700" letterSpacing="-0.02em" mb={6} className="tabular-nums">
+                  {formatPrice(plan.prices[currency], currency)}
+                </Heading>
+
+                <Stack gap={2.5} mb={8} fontSize="14px" color="var(--dbl-secondary)">
+                  <HStack gap={2.5}>
+                    <Check size={16} strokeWidth={1.5} color="var(--dbl-muted)" />
+                    <Text>게임 모드 (단계별 스테이지)</Text>
+                  </HStack>
+                  <HStack gap={2.5}>
+                    <Check size={16} strokeWidth={1.5} color="var(--dbl-muted)" />
+                    <Text>고스트 택시 외출 시뮬레이션</Text>
+                  </HStack>
+                  <HStack gap={2.5}>
+                    <Check size={16} strokeWidth={1.5} color="var(--dbl-muted)" />
+                    <Text>다국어(KO/EN/JA) 동기화</Text>
+                  </HStack>
+                </Stack>
+              </Box>
 
               <Button
                 w="full"
-                h="48px"
-                borderRadius="9999px"
-                bg={plan.popular ? '#0071e3' : 'rgba(128,128,128,0.16)'}
+                h="42px"
+                borderRadius="10px"
+                bg={plan.popular ? 'var(--dbl-accent)' : 'var(--dbl-surface-2)'}
                 color={plan.popular ? 'white' : 'var(--dbl-text)'}
-                _hover={{ opacity: 0.9 }}
-                fontWeight="600"
+                _hover={{ opacity: 0.92 }}
+                fontWeight="500"
                 onClick={() => handleSubscribe(plan.id)}
               >
                 {t('pricing.subscribe')}
@@ -224,37 +222,33 @@ export function PricingPage() {
         })}
       </SimpleGrid>
 
-      {/* Friend Gift Pass (친구 쿠폰) */}
-      <Box
-        p={{ base: 6, md: 10 }}
-        borderRadius="28px"
-        bg="var(--dbl-surface)"
-        border="1px solid rgba(191, 90, 242, 0.35)"
-      >
-        <SimpleGrid columns={{ base: 1, md: 2 }} gap={10}>
+      {/* Friend Gift Pass */}
+      <Box p={{ base: 6, md: 8 }} borderRadius="16px" bg="var(--dbl-surface)" border="1px solid var(--dbl-border)">
+        <SimpleGrid columns={{ base: 1, md: 2 }} gap={8}>
           <Stack gap={4}>
-            <HStack color="#bf5af2">
-              <Gift size={22} />
-              <Text fontWeight="700" fontSize="sm">
-                FRIEND COUPON
+            <HStack gap={2} color="var(--dbl-secondary)">
+              <Gift size={18} strokeWidth={1.5} />
+              <Text fontWeight="600" fontSize="14px">
+                친구 쿠폰 선물하기
               </Text>
             </HStack>
-            <Heading size="xl" letterSpacing="-0.02em">
+            <Heading fontSize="22px" fontWeight="600">
               {t('pricing.giftTitle')}
             </Heading>
-            <Text fontSize="sm" color="var(--dbl-muted)" lineHeight="1.6">
+            <Text fontSize="14px" color="var(--dbl-muted)" lineHeight="1.6">
               {t('pricing.giftSubtitle')}
             </Text>
 
-            <HStack gap={2} pt={2}>
+            <HStack gap={2}>
               {PERSONAL_PLANS.map((p) => (
                 <Button
                   key={p.id}
                   size="sm"
-                  borderRadius="9999px"
+                  borderRadius="8px"
                   variant={giftPlanId === p.id ? 'solid' : 'outline'}
-                  bg={giftPlanId === p.id ? '#bf5af2' : 'transparent'}
-                  color={giftPlanId === p.id ? 'white' : 'inherit'}
+                  bg={giftPlanId === p.id ? 'var(--dbl-accent)' : 'transparent'}
+                  color={giftPlanId === p.id ? 'white' : 'var(--dbl-secondary)'}
+                  borderColor="var(--dbl-border)"
                   onClick={() => setGiftPlanId(p.id)}
                 >
                   {p.months}개월
@@ -266,56 +260,60 @@ export function PricingPage() {
               value={senderName}
               onChange={(e) => setSenderName(e.target.value)}
               placeholder={t('pricing.giftSender')}
-              borderRadius="12px"
+              borderRadius="10px"
+              borderColor="var(--dbl-border)"
             />
             <Input
               value={giftMessage}
               onChange={(e) => setGiftMessage(e.target.value)}
               placeholder={t('pricing.giftMsg')}
-              borderRadius="12px"
+              borderRadius="10px"
+              borderColor="var(--dbl-border)"
             />
             <Button
-              bg="#bf5af2"
+              bg="var(--dbl-accent)"
               color="white"
-              _hover={{ opacity: 0.9 }}
-              borderRadius="9999px"
-              h="48px"
+              _hover={{ opacity: 0.92 }}
+              borderRadius="10px"
+              h="42px"
+              fontWeight="500"
               onClick={handleGenerateGift}
             >
-              <Sparkles size={16} style={{ marginRight: '8px' }} />
               {t('pricing.giftBtn')}
             </Button>
 
             {generatedCode && (
-              <Box p={4} borderRadius="14px" bg="rgba(191, 90, 242, 0.12)" border="1px dashed #bf5af2">
-                <Text fontSize="xs" color="var(--dbl-muted)">
-                  발급된 선물 쿠폰 코드 (친구에게 공유하세요):
+              <Box p={4} borderRadius="10px" bg="var(--dbl-surface-2)" border="1px solid var(--dbl-border)">
+                <Text fontSize="12px" color="var(--dbl-muted)">
+                  발급된 선물 코드
                 </Text>
-                <Text fontSize="xl" fontWeight="800" letterSpacing="0.08em" color="#bf5af2" mt={1}>
+                <Text fontSize="18px" fontWeight="600" fontFamily="mono" mt={1} className="tabular-nums">
                   {generatedCode}
                 </Text>
               </Box>
             )}
           </Stack>
 
-          <Flex direction="column" justify="center" gap={4} p={6} borderRadius="20px" bg="rgba(128,128,128,0.06)">
-            <Heading size="md">{t('pricing.redeemTitle')}</Heading>
-            <Text fontSize="sm" color="var(--dbl-muted)">
-              친구에게 받은 선물 코드가 있다면 아래에 입력해 즉시 구독을 시작하세요.
+          <Flex direction="column" justify="center" gap={4} p={6} borderRadius="12px" bg="var(--dbl-surface-2)">
+            <Heading fontSize="18px" fontWeight="600">
+              {t('pricing.redeemTitle')}
+            </Heading>
+            <Text fontSize="14px" color="var(--dbl-muted)">
+              받은 선물 코드를 입력해 이용권을 바로 활성화하세요.
             </Text>
             <Input
               value={redeemInput}
               onChange={(e) => setRedeemInput(e.target.value)}
               placeholder={t('pricing.redeemPlaceholder')}
-              borderRadius="12px"
+              borderRadius="10px"
+              borderColor="var(--dbl-border)"
               fontFamily="mono"
             />
             <Button
               variant="outline"
-              borderRadius="9999px"
-              h="46px"
-              borderColor="#bf5af2"
-              color="#bf5af2"
+              borderRadius="10px"
+              h="42px"
+              borderColor="var(--dbl-border)"
               onClick={handleRedeem}
             >
               {t('pricing.redeemBtn')}

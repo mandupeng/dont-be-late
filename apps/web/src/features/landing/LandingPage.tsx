@@ -1,5 +1,4 @@
 import {
-  Badge,
   Box,
   Button,
   Container,
@@ -11,7 +10,7 @@ import {
   Text
 } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Car, Gamepad2, Timer, Sparkles } from 'lucide-react';
+import { ArrowRight, Car, Clock, Gamepad2, Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -21,150 +20,165 @@ export function LandingPage() {
   const { t } = useTranslation();
 
   return (
-    <Box overflow="hidden">
-      {/* Hero Section — Apple-inspired high-contrast hook */}
-      <Container maxW="1040px" pt={{ base: 16, md: 28 }} pb={{ base: 16, md: 24 }} px={{ base: 4, md: 6 }}>
-        <MotionBox
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          textAlign="center"
-        >
-          <Badge
-            px={4}
-            py={1.5}
-            borderRadius="9999px"
-            bg="rgba(0, 113, 227, 0.14)"
-            color="#2997ff"
-            fontSize="xs"
-            fontWeight="600"
-            letterSpacing="0.04em"
-            mb={6}
+    <Box>
+      {/* Split Asymmetric Hero with Real Product Preview */}
+      <Container maxW="1120px" pt={{ base: 12, md: 20 }} pb={{ base: 14, md: 24 }} px={{ base: 4, md: 8 }}>
+        <SimpleGrid columns={{ base: 1, lg: 12 }} gap={{ base: 10, lg: 12 }} alignItems="center">
+          <MotionBox
+            gridColumn={{ lg: 'span 6' }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <HStack gap={1.5}>
-              <Sparkles size={13} />
-              <Text>{t('hero.badge')}</Text>
-            </HStack>
-          </Badge>
-
-          <Heading
-            as="h1"
-            fontSize={{ base: '44px', sm: '64px', md: '84px' }}
-            fontWeight="800"
-            lineHeight="1.05"
-            letterSpacing="-0.04em"
-            mb={6}
-          >
-            {t('hero.title1')}
-            <br />
-            <Text
-              as="span"
-              style={{
-                background: 'linear-gradient(135deg, #2997ff 0%, #64d2ff 50%, #bf5af2 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent'
-              }}
+            <Heading
+              as="h1"
+              fontSize={{ base: '36px', sm: '48px', md: '56px' }}
+              fontWeight="700"
+              lineHeight="1.12"
+              letterSpacing="-0.02em"
+              mb={5}
             >
-              {t('hero.title2')}
+              {t('hero.title1')}
+              <br />
+              <Text as="span" color="var(--dbl-accent)">
+                {t('hero.title2')}
+              </Text>
+            </Heading>
+
+            <Text
+              fontSize={{ base: '16px', md: '18px' }}
+              color="var(--dbl-secondary)"
+              maxW="480px"
+              lineHeight="1.65"
+              mb={8}
+            >
+              {t('hero.subtitle')}
             </Text>
-          </Heading>
 
-          <Text
-            fontSize={{ base: 'lg', md: '2xl' }}
-            color="var(--dbl-muted)"
-            maxW="680px"
-            mx="auto"
-            lineHeight="1.5"
-            fontWeight="400"
-            mb={10}
+            <Flex gap={3} wrap="wrap" align="center">
+              <RouterLink to="/app" style={{ textDecoration: 'none' }}>
+                <Button
+                  h="44px"
+                  px={6}
+                  bg="var(--dbl-accent)"
+                  color="white"
+                  _hover={{ opacity: 0.92 }}
+                  borderRadius="10px"
+                  fontSize="15px"
+                  fontWeight="500"
+                >
+                  {t('hero.ctaPrimary')}
+                  <ArrowRight size={16} strokeWidth={1.5} style={{ marginLeft: '8px' }} />
+                </Button>
+              </RouterLink>
+
+              <RouterLink to="/pricing" style={{ textDecoration: 'none' }}>
+                <Button
+                  h="44px"
+                  px={5}
+                  variant="outline"
+                  borderRadius="10px"
+                  fontSize="15px"
+                  fontWeight="500"
+                  borderColor="var(--dbl-border)"
+                  color="var(--dbl-text)"
+                >
+                  {t('hero.ctaSecondary')}
+                </Button>
+              </RouterLink>
+            </Flex>
+          </MotionBox>
+
+          {/* Real Product Moment — Live Departure & Focus Window */}
+          <Box
+            gridColumn={{ lg: 'span 6' }}
+            p={6}
+            borderRadius="16px"
+            bg="var(--dbl-surface)"
+            border="1px solid var(--dbl-border)"
           >
-            {t('hero.subtitle')}
-          </Text>
+            <Flex justify="space-between" align="center" pb={4} mb={5} borderBottom="1px solid var(--dbl-border)">
+              <HStack gap={2}>
+                <Box w="8px" h="8px" borderRadius="full" bg="var(--dbl-accent)" />
+                <Text fontSize="13px" fontWeight="600" color="var(--dbl-secondary)">
+                  오늘의 출발 설계 · 강남역 17:00 도착
+                </Text>
+              </HStack>
+              <Text fontSize="12px" color="var(--dbl-muted)" className="tabular-nums">
+                총 버퍼 58분
+              </Text>
+            </Flex>
 
-          <Flex justify="center" gap={4} wrap="wrap">
-            <RouterLink to="/app" style={{ textDecoration: 'none' }}>
-              <Button
-                size="lg"
-                bg="#0071e3"
-                color="white"
-                _hover={{ bg: '#0077ed', transform: 'translateY(-1px)' }}
-                borderRadius="9999px"
-                px={8}
-                h="52px"
-                fontSize="md"
-                fontWeight="600"
-                transition="all 0.2s ease"
-              >
-                {t('hero.ctaPrimary')}
-                <ArrowRight size={18} style={{ marginLeft: '8px' }} />
-              </Button>
-            </RouterLink>
+            <Flex justify="space-between" align="baseline" mb={6}>
+              <Box>
+                <Text fontSize="13px" color="var(--dbl-muted)" mb={1}>
+                  현관문 출발 시각
+                </Text>
+                <Text fontSize="40px" fontWeight="700" letterSpacing="-0.02em" className="tabular-nums">
+                  16:02
+                </Text>
+              </Box>
+              <Box textAlign="right">
+                <Text fontSize="13px" color="var(--dbl-muted)" mb={1}>
+                  다음 회의까지
+                </Text>
+                <Text fontSize="24px" fontWeight="600" color="var(--dbl-accent)" className="tabular-nums">
+                  01:30:00
+                </Text>
+              </Box>
+            </Flex>
 
-            <RouterLink to="/pricing" style={{ textDecoration: 'none' }}>
-              <Button
-                size="lg"
-                variant="outline"
-                borderRadius="9999px"
-                px={8}
-                h="52px"
-                fontSize="md"
-                fontWeight="600"
-                borderColor="rgba(128,128,128,0.35)"
-              >
-                {t('hero.ctaSecondary')}
-              </Button>
-            </RouterLink>
-
-            <RouterLink to="/enterprise" style={{ textDecoration: 'none' }}>
-              <Button
-                size="lg"
-                variant="ghost"
-                borderRadius="9999px"
-                px={6}
-                h="52px"
-                fontSize="md"
-                color="#2997ff"
-              >
-                {t('hero.ctaEnterprise')} →
-              </Button>
-            </RouterLink>
-          </Flex>
-        </MotionBox>
+            <Stack gap={2} p={4} borderRadius="12px" bg="var(--dbl-surface-2)" fontSize="13px">
+              <Flex justify="space-between">
+                <Text color="var(--dbl-secondary)">대중교통 이동</Text>
+                <Text fontWeight="500" className="tabular-nums">30분</Text>
+              </Flex>
+              <Flex justify="space-between">
+                <Text color="var(--dbl-secondary)">집에서 역 도보 + 엘리베이터</Text>
+                <Text fontWeight="500" className="tabular-nums">11분</Text>
+              </Flex>
+              <Flex justify="space-between">
+                <Text color="var(--dbl-secondary)">깜빡 재진입 + 초행길 버퍼</Text>
+                <Text fontWeight="500" className="tabular-nums">17분</Text>
+              </Flex>
+            </Stack>
+          </Box>
+        </SimpleGrid>
       </Container>
 
       {/* Hooks Section */}
-      <Box py={{ base: 14, md: 24 }} borderTop="1px solid rgba(128,128,128,0.12)">
-        <Container maxW="1120px" px={{ base: 4, md: 6 }}>
-          <Stack textAlign="center" mb={14} className="scroll-reveal">
-            <Heading fontSize={{ base: '3xl', md: '5xl' }} fontWeight="700" letterSpacing="-0.03em">
+      <Box py={{ base: 14, md: 20 }} borderTop="1px solid var(--dbl-border)">
+        <Container maxW="1120px" px={{ base: 4, md: 8 }}>
+          <Stack mb={10} className="scroll-reveal">
+            <Heading fontSize={{ base: '26px', md: '36px' }} fontWeight="700" letterSpacing="-0.02em">
               {t('hooks.sectionTitle')}
             </Heading>
-            <Text fontSize={{ base: 'md', md: 'xl' }} color="var(--dbl-muted)">
+            <Text fontSize="16px" color="var(--dbl-muted)">
               {t('hooks.sectionSub')}
             </Text>
           </Stack>
 
           <SimpleGrid columns={{ base: 1, md: 3 }} gap={6}>
             {[
-              { title: t('hooks.card1Title'), desc: t('hooks.card1Desc'), accent: '#2997ff' },
-              { title: t('hooks.card2Title'), desc: t('hooks.card2Desc'), accent: '#bf5af2' },
-              { title: t('hooks.card3Title'), desc: t('hooks.card3Desc'), accent: '#30d158' }
+              { title: t('hooks.card1Title'), desc: t('hooks.card1Desc') },
+              { title: t('hooks.card2Title'), desc: t('hooks.card2Desc') },
+              { title: t('hooks.card3Title'), desc: t('hooks.card3Desc') }
             ].map((card, idx) => (
               <Box
                 key={idx}
                 className="scroll-reveal"
-                p={8}
-                borderRadius="24px"
+                p={6}
+                borderRadius="16px"
                 bg="var(--dbl-surface)"
-                border="1px solid rgba(128,128,128,0.18)"
-                transition="transform 0.25s ease"
-                _hover={{ transform: 'translateY(-4px)' }}
+                border="1px solid var(--dbl-border)"
               >
-                <Box w="10px" h="10px" borderRadius="full" bg={card.accent} mb={5} />
-                <Heading size="lg" letterSpacing="-0.02em" mb={3} lineHeight="1.35">
+                <Text fontSize="12px" color="var(--dbl-muted)" mb={3} className="tabular-nums">
+                  0{idx + 1}
+                </Text>
+                <Heading fontSize="18px" fontWeight="600" mb={2.5} lineHeight="1.4">
                   {card.title}
                 </Heading>
-                <Text color="var(--dbl-muted)" fontSize="sm" lineHeight="1.65">
+                <Text color="var(--dbl-secondary)" fontSize="14px" lineHeight="1.65">
                   {card.desc}
                 </Text>
               </Box>
@@ -174,79 +188,90 @@ export function LandingPage() {
       </Box>
 
       {/* 3 Modes Showcase */}
-      <Box py={{ base: 14, md: 24 }} borderTop="1px solid rgba(128,128,128,0.12)">
-        <Container maxW="1120px" px={{ base: 4, md: 6 }}>
+      <Box py={{ base: 14, md: 20 }} borderTop="1px solid var(--dbl-border)">
+        <Container maxW="1120px" px={{ base: 4, md: 8 }}>
           <Heading
-            fontSize={{ base: '3xl', md: '5xl' }}
+            fontSize={{ base: '26px', md: '36px' }}
             fontWeight="700"
-            letterSpacing="-0.03em"
-            textAlign="center"
-            mb={14}
+            letterSpacing="-0.02em"
+            mb={10}
             className="scroll-reveal"
           >
             {t('modesPreview.title')}
           </Heading>
 
           <SimpleGrid columns={{ base: 1, md: 3 }} gap={6}>
-            <Box
-              className="scroll-reveal"
-              p={8}
-              borderRadius="28px"
-              bg="var(--dbl-surface)"
-              border="1px solid rgba(128,128,128,0.18)"
-            >
-              <Gamepad2 size={32} color="#ff9f0a" />
-              <Heading size="lg" mt={5} mb={3} letterSpacing="-0.02em">
-                {t('modesPreview.gameTitle')}
-              </Heading>
-              <Text fontSize="sm" color="var(--dbl-muted)" lineHeight="1.65" mb={6}>
-                {t('modesPreview.gameDesc')}
-              </Text>
-              <RouterLink to="/app?mode=game" style={{ color: '#ff9f0a', fontSize: '14px', fontWeight: 600 }}>
-                Try Game Mode →
-              </RouterLink>
-            </Box>
-
-            <Box
-              className="scroll-reveal"
-              p={8}
-              borderRadius="28px"
-              bg="var(--dbl-surface)"
-              border="1px solid rgba(128,128,128,0.18)"
-            >
-              <Car size={32} color="#2997ff" />
-              <Heading size="lg" mt={5} mb={3} letterSpacing="-0.02em">
-                {t('modesPreview.taxiTitle')}
-              </Heading>
-              <Text fontSize="sm" color="var(--dbl-muted)" lineHeight="1.65" mb={6}>
-                {t('modesPreview.taxiDesc')}
-              </Text>
-              <RouterLink to="/app?mode=taxi" style={{ color: '#2997ff', fontSize: '14px', fontWeight: 600 }}>
-                Try Ghost Taxi →
-              </RouterLink>
-            </Box>
-
-            <Box
-              className="scroll-reveal"
-              p={8}
-              borderRadius="28px"
-              bg="var(--dbl-surface)"
-              border="1px solid rgba(128,128,128,0.18)"
-            >
-              <Timer size={32} color="#30d158" />
-              <Heading size="lg" mt={5} mb={3} letterSpacing="-0.02em">
-                {t('modesPreview.entTitle')}
-              </Heading>
-              <Text fontSize="sm" color="var(--dbl-muted)" lineHeight="1.65" mb={6}>
-                {t('modesPreview.entDesc')}
-              </Text>
-              <RouterLink
-                to="/app?mode=enterprise"
-                style={{ color: '#30d158', fontSize: '14px', fontWeight: 600 }}
+            {[
+              {
+                icon: <Gamepad2 size={18} strokeWidth={1.5} />,
+                title: t('modesPreview.gameTitle'),
+                desc: t('modesPreview.gameDesc'),
+                to: '/app?mode=game',
+                cta: '게임 모드 열기'
+              },
+              {
+                icon: <Car size={18} strokeWidth={1.5} />,
+                title: t('modesPreview.taxiTitle'),
+                desc: t('modesPreview.taxiDesc'),
+                to: '/app?mode=taxi',
+                cta: '고스트 택시 열기'
+              },
+              {
+                icon: <Timer size={18} strokeWidth={1.5} />,
+                title: t('modesPreview.entTitle'),
+                desc: t('modesPreview.entDesc'),
+                to: '/app?mode=enterprise',
+                cta: 'Time Focus 열기'
+              }
+            ].map((item, idx) => (
+              <Box
+                key={idx}
+                className="scroll-reveal"
+                p={6}
+                borderRadius="16px"
+                bg="var(--dbl-surface)"
+                border="1px solid var(--dbl-border)"
+                display="flex"
+                flexDirection="column"
+                justifyContent="space-between"
               >
-                Try Time Focus →
-              </RouterLink>
-            </Box>
+                <Box>
+                  <Flex
+                    w="36px"
+                    h="36px"
+                    borderRadius="10px"
+                    bg="var(--dbl-surface-2)"
+                    color="var(--dbl-secondary)"
+                    align="center"
+                    justify="center"
+                    mb={4}
+                  >
+                    {item.icon}
+                  </Flex>
+                  <Heading fontSize="18px" fontWeight="600" mb={2}>
+                    {item.title}
+                  </Heading>
+                  <Text fontSize="14px" color="var(--dbl-secondary)" lineHeight="1.65" mb={6}>
+                    {item.desc}
+                  </Text>
+                </Box>
+                <RouterLink
+                  to={item.to}
+                  style={{
+                    color: 'var(--dbl-accent)',
+                    fontSize: '14px',
+                    fontWeight: 500,
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Clock size={14} strokeWidth={1.5} />
+                  {item.cta}
+                </RouterLink>
+              </Box>
+            ))}
           </SimpleGrid>
         </Container>
       </Box>
