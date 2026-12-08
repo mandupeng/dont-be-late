@@ -13,6 +13,7 @@ import {
 import { Award, BellRing, Car, CheckCircle2, DoorOpen, Gamepad2, PhoneCall, Timer } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { trackEvent } from '../../lib/analytics';
 import { useAppStore } from '../../stores/useAppStore';
 
 type ModeTab = 'game' | 'taxi' | 'enterprise';
@@ -88,6 +89,7 @@ export function AppDashboardPage() {
   const switchTab = (tab: ModeTab) => {
     setActiveTab(tab);
     setSearchParams({ mode: tab });
+    trackEvent('select_content', { content_type: 'app_mode', item_id: tab });
   };
 
   const handleCompleteStage = (stageId: string, badge: string) => {

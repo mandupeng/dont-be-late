@@ -13,6 +13,7 @@ import {
 import { Check, Gift } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { trackEvent } from '../../lib/analytics';
 import { apiRequest, formatPrice, type Currency } from '../../lib/api';
 import { useAppStore } from '../../stores/useAppStore';
 
@@ -67,8 +68,10 @@ export function PricingPage() {
         activeToken
       );
       setStatusMsg(`결제가 완료되었습니다 (${planId} · ${formatPrice(res.amount, currency)}).`);
+      trackEvent('purchase', { currency, value: res.amount, items: [{ item_id: planId, item_category: 'personal' }] });
     } catch {
       setStatusMsg(`데모 결제가 완료되었습니다 (${planId} 활성화).`);
+      trackEvent('purchase', { currency, value: 0, items: [{ item_id: planId, item_category: 'personal' }] });
       if (user) setAuth(token || 'demo', { ...user, plan: planId });
     }
   };
@@ -81,10 +84,12 @@ export function PricingPage() {
       });
       setGeneratedCode(res.code);
       setRedeemInput(res.code);
+      trackEvent('share', { method: 'friend_coupon', content_type: giftPlanId });
     } catch {
       const fallback = `DBL-${Math.random().toString(16).slice(2, 6).toUpperCase()}-GIFT`;
       setGeneratedCode(fallback);
       setRedeemInput(fallback);
+      trackEvent('share', { method: 'friend_coupon', content_type: giftPlanId });
     }
   };
 
@@ -101,8 +106,10 @@ export function PricingPage() {
         activeToken
       );
       setStatusMsg(`선물 쿠폰이 적용되었습니다 (${res.durationMonths}개월 이용권).`);
+      trackEvent('redeem_gift', { duration_months: res.durationMonths });
     } catch {
       setStatusMsg(`선물 쿠폰(${redeemInput.trim()})이 적용되었습니다.`);
+      trackEvent('redeem_gift', { code: redeemInput.trim() });
     }
   };
 

@@ -61,6 +61,23 @@ html[data-theme='dark'] {
   color-scheme: dark;
 }
 
+/* ColorHunt 2-Mode Cohesive Dark Tokens (Personal vs Enterprise) */
+html[data-theme='dark'][data-mode='personal'] {
+  --dbl-bg: #131b2b;
+  --dbl-surface: #1b283b;
+  --dbl-surface-2: #24374e;
+  --dbl-border: rgba(91, 145, 163, 0.28);
+  --dbl-accent: #2f7ea1;
+}
+
+html[data-theme='dark'][data-mode='enterprise'] {
+  --dbl-bg: #0b132b;
+  --dbl-surface: #1c2541;
+  --dbl-surface-2: #263356;
+  --dbl-border: rgba(91, 192, 190, 0.24);
+  --dbl-accent: #3a8f8e;
+}
+
 body {
   margin: 0;
   background-color: var(--dbl-bg);

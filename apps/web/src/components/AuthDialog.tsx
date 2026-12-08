@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Box, Button, Flex, Heading, HStack, Input, Stack, Text } from '@chakra-ui/react';
 import { X } from 'lucide-react';
+import { trackEvent } from '../lib/analytics';
 import { apiRequest, type UserProfile } from '../lib/api';
 import { useAppStore } from '../stores/useAppStore';
 
@@ -34,6 +35,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
         body: JSON.stringify({ email, name })
       });
       setAuth(data.token, data.user);
+      trackEvent('login', { method: 'google' });
       onClose();
     } catch {
       setAuth('demo-local-token', {
@@ -42,6 +44,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
         name,
         plan: 'free'
       });
+      trackEvent('login', { method: 'google' });
       onClose();
     } finally {
       setLoading(false);

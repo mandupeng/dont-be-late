@@ -13,6 +13,7 @@ import {
 import { Building2, Download, FileCheck2, Focus, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { trackEvent } from '../../lib/analytics';
 import { apiRequest, formatPrice } from '../../lib/api';
 import { useAppStore } from '../../stores/useAppStore';
 
@@ -52,6 +53,11 @@ export function EnterprisePage() {
       setLastReceiptId(checkout.paymentId);
       const receiptRes = await apiRequest<{ receipt: any }>(`/enterprise/receipt/${checkout.paymentId}`);
       setReceiptData(receiptRes.receipt);
+      trackEvent('purchase', {
+        currency,
+        value: checkout.amount,
+        items: [{ item_id: 'enterprise_seat', item_category: 'enterprise' }]
+      });
     } catch {
       const demoId = `pay_ent_${Date.now().toString().slice(-6)}`;
       setLastReceiptId(demoId);
@@ -64,6 +70,7 @@ export function EnterprisePage() {
         currency,
         created_at: new Date().toISOString()
       });
+      trackEvent('generate_lead', { company_name: companyName });
     }
   };
 
@@ -167,7 +174,10 @@ export function EnterprisePage() {
               borderRadius="10px"
               variant="outline"
               borderColor="var(--dbl-border)"
-              onClick={() => window.print()}
+              onClick={() => {
+                trackEvent('file_download', { file_name: 'enterprise_proof.pdf' });
+                window.print();
+              }}
             >
               <Download size={15} strokeWidth={1.5} style={{ marginRight: '8px' }} />
               {t('enterprise.downloadProof')}
