@@ -1,0 +1,101 @@
+:root {
+  color-scheme: light dark;
+
+  --dbl-bg-light: #fbfbfd;
+  --dbl-bg-dark: #000000;
+  --dbl-surface-light: #ffffff;
+  --dbl-surface-dark: #111114;
+  --dbl-text-light: #1d1d1f;
+  --dbl-text-dark: #f5f5f7;
+  --dbl-muted-light: #6e6e73;
+  --dbl-muted-dark: #a1a1a6;
+  --dbl-accent-light: #0071e3;
+  --dbl-accent-dark: #2997ff;
+
+  --dbl-bg: var(--dbl-bg-light);
+  --dbl-surface: var(--dbl-surface-light);
+  --dbl-text: var(--dbl-text-light);
+  --dbl-muted: var(--dbl-muted-light);
+  --dbl-accent: var(--dbl-accent-light);
+
+  @media (prefers-color-scheme: dark) {
+    --dbl-bg: var(--dbl-bg-dark);
+    --dbl-surface: var(--dbl-surface-dark);
+    --dbl-text: var(--dbl-text-dark);
+    --dbl-muted: var(--dbl-muted-dark);
+    --dbl-accent: var(--dbl-accent-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --dbl-bg: light-dark(var(--dbl-bg-light), var(--dbl-bg-dark));
+    --dbl-surface: light-dark(var(--dbl-surface-light), var(--dbl-surface-dark));
+    --dbl-text: light-dark(var(--dbl-text-light), var(--dbl-text-dark));
+    --dbl-muted: light-dark(var(--dbl-muted-light), var(--dbl-muted-dark));
+    --dbl-accent: light-dark(var(--dbl-accent-light), var(--dbl-accent-dark));
+  }
+
+  accent-color: var(--dbl-accent);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard Variable", "Pretendard",
+    "Apple SD Gothic Neo", sans-serif;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: var(--dbl-bg);
+  color: var(--dbl-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Native <dialog> modal scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+/* Scroll-driven entry reveal respecting reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes dbl-scroll-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .scroll-reveal {
+      animation: dbl-scroll-reveal auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+/* Print styles for Enterprise Receipt / Proof PDF download */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
