@@ -50,3 +50,24 @@
 | **Personal Yearly** | 장기 사용자 | \$79.99 / 년 (₩99,000) | 33% 할인, 연간 리포트 & 커스텀 뱃지 |
 | **Friend Gift Pass** | 지각하는 친구의 지인 | 1 / 3 / 12개월 기프트 코드 | 선물 코드 발급 및 즉시 리딤(Redeem) |
 | **Enterprise** | 기업 / 팀 (B2B) | \$14.99 / 시트·월 (₩19,000) | 미팅 타이머, One-Thing Focus, 회사 제출용 증빙 PDF |
+
+---
+
+## 3. 디자인 컬러 시스템 (ColorHunt 기반 2-Mode 연계 팔레트)
+
+**공통 브랜드 DNA:** 두 모드 모두 **Deep Navy → Slate Blue** 계열을 베이스로 공유해 하나의 제품군임을 유지하되, **Non-Enterprise(개인용)**는 행동 유도·각성감이 높은 **Soft Mint Aqua**를, **Enterprise(기업용)**는 차분한 몰입과 B2B 신뢰감을 주는 **Crisp Teal**을 포인트 컬러로 사용합니다.
+
+### A. Non-Enterprise 모드 (개인용: 게임 모드 & 고스트 택시 모드)
+> 출처: [Color Hunt — Navy & Mint Palette](https://colorhunt.co/)
+- **Deep Base (배경):** `#131B2B` (Midnight Navy)
+- **Surface (카드/패널):** `#2F4A63` (Navy Blue)
+- **Secondary / Border (보조 텍스트·경계선):** `#5B91A3` (Slate Blue)
+- **Primary Accent (출발 알람·스테이지 완료·CTA):** `#CFEAE0` (Soft Mint Aqua)
+
+### B. Enterprise 모드 (기업용: Time Focus & 회의 타이머)
+> 출처: [Color Hunt — Deep Midnight Teal & Blue Palette](https://colorhunt.co/)
+- **Deep Base (배경):** `#0B132B` (Deepest Navy)
+- **Surface (카드/패널):** `#1C2541` (Dark Slate Blue)
+- **Secondary / Border (보조 텍스트·경계선):** `#3A506B` (Muted Teal-Blue)
+- **Primary Accent (회의 카운트다운·One-Thing Focus·증빙):** `#5BC0BE` (Crisp Teal)
+
