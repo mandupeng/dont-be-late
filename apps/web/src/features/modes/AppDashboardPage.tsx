@@ -167,7 +167,7 @@ export function AppDashboardPage() {
                 borderRadius="10px"
                 onClick={() => switchTab(tab.id)}
                 bg={active ? 'var(--dbl-accent)' : 'var(--dbl-surface)'}
-                color={active ? 'white' : 'var(--dbl-secondary)'}
+                color={active ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
                 border="1px solid"
                 borderColor={active ? 'var(--dbl-accent)' : 'var(--dbl-border)'}
                 fontSize="14px"
@@ -235,7 +235,7 @@ export function AppDashboardPage() {
                     size="sm"
                     borderRadius="8px"
                     bg={done ? 'var(--dbl-surface)' : 'var(--dbl-accent)'}
-                    color={done ? 'var(--dbl-muted)' : 'white'}
+                    color={done ? 'var(--dbl-muted)' : 'var(--dbl-accent-fg)'}
                     border={done ? '1px solid var(--dbl-border)' : 'none'}
                     fontWeight="500"
                     onClick={() => handleCompleteStage(stage.id, stage.badge)}
@@ -363,7 +363,7 @@ export function AppDashboardPage() {
                   borderRadius="8px"
                   variant={homeVars.hasElevator ? 'solid' : 'outline'}
                   bg={homeVars.hasElevator ? 'var(--dbl-accent)' : 'transparent'}
-                  color={homeVars.hasElevator ? 'white' : 'var(--dbl-secondary)'}
+                  color={homeVars.hasElevator ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
                   borderColor="var(--dbl-border)"
                   onClick={() => setHomeVars({ ...homeVars, hasElevator: !homeVars.hasElevator })}
                 >
@@ -374,7 +374,7 @@ export function AppDashboardPage() {
                   borderRadius="8px"
                   variant={isFirstVisit ? 'solid' : 'outline'}
                   bg={isFirstVisit ? 'var(--dbl-accent)' : 'transparent'}
-                  color={isFirstVisit ? 'white' : 'var(--dbl-secondary)'}
+                  color={isFirstVisit ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
                   borderColor="var(--dbl-border)"
                   onClick={() => setIsFirstVisit(!isFirstVisit)}
                 >
@@ -438,7 +438,7 @@ export function AppDashboardPage() {
                 h="42px"
                 borderRadius="10px"
                 bg="var(--dbl-accent)"
-                color="white"
+                color="var(--dbl-accent-fg)"
                 fontWeight="500"
                 onClick={() => {
                   setTaxiSecondsLeft(10);
@@ -497,7 +497,7 @@ export function AppDashboardPage() {
                     size="sm"
                     borderRadius="8px"
                     bg={nearestMeeting.completed ? 'var(--dbl-accent)' : 'var(--dbl-surface)'}
-                    color={nearestMeeting.completed ? 'white' : 'var(--dbl-secondary)'}
+                    color={nearestMeeting.completed ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
                     border="1px solid var(--dbl-border)"
                     onClick={() => toggleMeetingDone(nearestMeeting.id)}
                   >
@@ -553,7 +553,7 @@ export function AppDashboardPage() {
                 h="42px"
                 borderRadius="10px"
                 bg="var(--dbl-accent)"
-                color="white"
+                color="var(--dbl-accent-fg)"
                 fontWeight="500"
                 onClick={handleAddMeeting}
               >

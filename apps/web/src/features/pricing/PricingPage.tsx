@@ -136,7 +136,7 @@ export function PricingPage() {
               borderRadius="8px"
               variant={currency === c ? 'solid' : 'outline'}
               bg={currency === c ? 'var(--dbl-accent)' : 'transparent'}
-              color={currency === c ? 'white' : 'var(--dbl-secondary)'}
+              color={currency === c ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
               borderColor="var(--dbl-border)"
               onClick={() => setCurrency(c)}
             >
@@ -217,7 +217,7 @@ export function PricingPage() {
                 h="42px"
                 borderRadius="10px"
                 bg={plan.popular ? 'var(--dbl-accent)' : 'var(--dbl-surface-2)'}
-                color={plan.popular ? 'white' : 'var(--dbl-text)'}
+                color={plan.popular ? 'var(--dbl-accent-fg)' : 'var(--dbl-text)'}
                 _hover={{ opacity: 0.92 }}
                 fontWeight="500"
                 onClick={() => handleSubscribe(plan.id)}
@@ -257,7 +257,7 @@ export function PricingPage() {
                   borderRadius="8px"
                   variant={giftPlanId === p.id ? 'solid' : 'outline'}
                   bg={giftPlanId === p.id ? 'var(--dbl-accent)' : 'transparent'}
-                  color={giftPlanId === p.id ? 'white' : 'var(--dbl-secondary)'}
+                  color={giftPlanId === p.id ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
                   borderColor="var(--dbl-border)"
                   onClick={() => setGiftPlanId(p.id)}
                 >
@@ -282,7 +282,7 @@ export function PricingPage() {
             />
             <Button
               bg="var(--dbl-accent)"
-              color="white"
+              color="var(--dbl-accent-fg)"
               _hover={{ opacity: 0.92 }}
               borderRadius="10px"
               h="42px"

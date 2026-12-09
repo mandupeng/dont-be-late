@@ -49,7 +49,7 @@ export function CookieConsentBanner() {
           <Button
             size="xs"
             bg="var(--dbl-accent)"
-            color="white"
+            color="var(--dbl-accent-fg)"
             borderRadius="8px"
             onClick={() => choose('granted')}
           >

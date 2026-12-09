@@ -61,7 +61,7 @@ export function LandingPage() {
                   h="44px"
                   px={6}
                   bg="var(--dbl-accent)"
-                  color="white"
+                  color="var(--dbl-accent-fg)"
                   _hover={{ opacity: 0.92 }}
                   borderRadius="10px"
                   fontSize="15px"

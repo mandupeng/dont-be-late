@@ -161,7 +161,7 @@ export function EnterprisePage() {
             px={6}
             borderRadius="10px"
             bg="var(--dbl-accent)"
-            color="white"
+            color="var(--dbl-accent-fg)"
             fontWeight="500"
             onClick={handleActivateEnterprise}
           >

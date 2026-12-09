@@ -167,7 +167,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
           <Button
             flex={1}
             bg="var(--dbl-accent)"
-            color="white"
+            color="var(--dbl-accent-fg)"
             _hover={{ opacity: 0.92 }}
             borderRadius="10px"
             h="42px"

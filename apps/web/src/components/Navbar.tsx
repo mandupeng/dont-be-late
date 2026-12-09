@@ -113,7 +113,7 @@ export function Navbar() {
                 <Button
                   size="sm"
                   bg="var(--dbl-accent)"
-                  color="white"
+                  color="var(--dbl-accent-fg)"
                   _hover={{ opacity: 0.92 }}
                   borderRadius="8px"
                   px={3.5}
