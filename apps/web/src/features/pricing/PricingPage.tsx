@@ -224,6 +224,9 @@ export function PricingPage() {
               >
                 {t('pricing.subscribe')}
               </Button>
+              <Text fontSize="11px" color="var(--dbl-muted)" mt={2.5} lineHeight="1.5">
+                {plan.months}개월마다 {formatPrice(plan.prices[currency], currency)} 자동 갱신되며, 계정 설정에서 언제든 해지할 수 있습니다.
+              </Text>
             </Box>
           );
         })}

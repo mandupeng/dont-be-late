@@ -184,6 +184,9 @@ export function EnterprisePage() {
             </Button>
           )}
         </Flex>
+        <Text fontSize="12px" color="var(--dbl-muted)" mt={3}>
+          시트당 매월 자동 갱신되며, 결제일 전까지 언제든 해지할 수 있습니다. 결제 시 이용약관 및 환불 정책에 동의하게 됩니다.
+        </Text>
       </Box>
 
       {(receiptData || lastReceiptId) && (

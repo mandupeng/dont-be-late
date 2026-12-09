@@ -36,6 +36,12 @@ export function Footer() {
             <RouterLink to="/app" style={{ color: 'inherit', textDecoration: 'none' }}>
               Web App MVP
             </RouterLink>
+            <RouterLink to="/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>
+              개인정보 처리방침
+            </RouterLink>
+            <RouterLink to="/terms" style={{ color: 'inherit', textDecoration: 'none' }}>
+              이용약관
+            </RouterLink>
           </HStack>
         </Flex>
       </Container>

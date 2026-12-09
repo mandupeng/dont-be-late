@@ -1,10 +1,13 @@
 import { Box } from '@chakra-ui/react';
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { EnterprisePage } from './features/enterprise/EnterprisePage';
 import { LandingPage } from './features/landing/LandingPage';
+import { PrivacyPage } from './features/legal/PrivacyPage';
+import { TermsPage } from './features/legal/TermsPage';
 import { AppDashboardPage } from './features/modes/AppDashboardPage';
 import { PricingPage } from './features/pricing/PricingPage';
 import { initGA, trackPageView } from './lib/analytics';
@@ -39,9 +42,12 @@ export function App() {
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/enterprise" element={<EnterprisePage />} />
           <Route path="/app" element={<AppDashboardPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
         </Routes>
       </Box>
       <Footer />
+      <CookieConsentBanner />
     </Box>
   );
 }
