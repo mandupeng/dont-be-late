@@ -249,7 +249,7 @@ export function PricingPage() {
               {t('pricing.giftSubtitle')}
             </Text>
 
-            <HStack gap={2}>
+            <HStack gap={2} wrap="wrap">
               {PERSONAL_PLANS.map((p) => (
                 <Button
                   key={p.id}
@@ -297,7 +297,7 @@ export function PricingPage() {
                 <Text fontSize="12px" color="var(--dbl-muted)">
                   발급된 선물 코드
                 </Text>
-                <Text fontSize="18px" fontWeight="600" fontFamily="mono" mt={1} className="tabular-nums">
+                <Text fontSize="18px" fontWeight="600" fontFamily="mono" mt={1} wordBreak="break-all" className="tabular-nums">
                   {generatedCode}
                 </Text>
               </Box>

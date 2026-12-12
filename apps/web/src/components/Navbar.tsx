@@ -1,8 +1,8 @@
-import { Box, Button, Container, Flex, HStack, Text } from '@chakra-ui/react';
-import { Clock, Moon, Sun, Globe } from 'lucide-react';
+import { Box, Button, Container, Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { Clock, Globe, Menu, Moon, Sun, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
-import { useState } from 'react';
 import { useAppStore } from '../stores/useAppStore';
 import { AuthDialog } from './AuthDialog';
 
@@ -11,6 +11,7 @@ export function Navbar() {
   const location = useLocation();
   const { user, logout, colorMode, toggleColorMode } = useAppStore();
   const [authOpen, setAuthOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
     { to: '/', label: t('nav.home') },
@@ -39,15 +40,19 @@ export function Navbar() {
         style={{
           backdropFilter: 'saturate(160%) blur(16px)',
           backgroundColor:
-            colorMode === 'dark' ? 'rgba(14, 14, 17, 0.82)' : 'rgba(248, 248, 250, 0.86)'
+            colorMode === 'dark' ? 'rgba(14, 14, 17, 0.86)' : 'rgba(248, 248, 250, 0.9)'
         }}
       >
         <Container maxW="1120px" px={{ base: 4, md: 8 }}>
-          <Flex h="56px" align="center" justify="space-between" gap={4}>
-            <RouterLink to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Flex h="56px" align="center" justify="space-between" gap={2}>
+            <RouterLink
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ textDecoration: 'none', color: 'inherit', flexShrink: 0 }}
+            >
               <HStack gap={2}>
                 <Clock size={18} strokeWidth={1.5} color="var(--dbl-accent)" />
-                <Text fontWeight="600" fontSize="15px" letterSpacing="-0.01em">
+                <Text fontWeight="600" fontSize={{ base: '14px', sm: '15px' }} letterSpacing="-0.01em">
                   {t('brand')}
                 </Text>
               </HStack>
@@ -74,7 +79,7 @@ export function Navbar() {
               })}
             </HStack>
 
-            <HStack gap={2}>
+            <HStack gap={1.5} flexShrink={0}>
               <Button
                 size="xs"
                 variant="ghost"
@@ -82,9 +87,10 @@ export function Navbar() {
                 borderRadius="8px"
                 aria-label="Switch language"
                 color="var(--dbl-secondary)"
+                px={2}
               >
                 <Globe size={15} strokeWidth={1.5} />
-                <Text ml={1.5} fontSize="12px">
+                <Text ml={1} fontSize="11px">
                   {i18n.language.toUpperCase()}
                 </Text>
               </Button>
@@ -96,13 +102,14 @@ export function Navbar() {
                 borderRadius="8px"
                 aria-label="Toggle color mode"
                 color="var(--dbl-secondary)"
+                px={2}
               >
                 {colorMode === 'dark' ? <Sun size={15} strokeWidth={1.5} /> : <Moon size={15} strokeWidth={1.5} />}
               </Button>
 
               {user ? (
-                <HStack gap={2}>
-                  <Text fontSize="13px" color="var(--dbl-secondary)" display={{ base: 'none', sm: 'block' }}>
+                <HStack gap={1.5}>
+                  <Text fontSize="12px" color="var(--dbl-secondary)" display={{ base: 'none', sm: 'block' }}>
                     {user.name}
                   </Text>
                   <Button size="xs" variant="outline" borderRadius="8px" borderColor="var(--dbl-border)" onClick={logout}>
@@ -116,17 +123,63 @@ export function Navbar() {
                   color="var(--dbl-accent-fg)"
                   _hover={{ opacity: 0.92 }}
                   borderRadius="8px"
-                  px={3.5}
-                  h="34px"
-                  fontSize="13px"
+                  px={{ base: 2.5, sm: 3.5 }}
+                  h="32px"
+                  fontSize={{ base: '12px', sm: '13px' }}
                   fontWeight="500"
                   onClick={() => setAuthOpen(true)}
                 >
-                  {t('nav.login')}
+                  <Box display={{ base: 'none', sm: 'inline' }}>{t('nav.login')}</Box>
+                  <Box display={{ base: 'inline', sm: 'none' }}>로그인</Box>
                 </Button>
               )}
+
+              <Button
+                display={{ base: 'inline-flex', md: 'none' }}
+                size="xs"
+                variant="ghost"
+                borderRadius="8px"
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                color="var(--dbl-text)"
+                px={2}
+              >
+                {mobileMenuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+              </Button>
             </HStack>
           </Flex>
+
+          {/* Mobile Navigation Drawer */}
+          {mobileMenuOpen && (
+            <Stack
+              display={{ base: 'flex', md: 'none' }}
+              gap={1}
+              py={3}
+              borderTop="1px solid var(--dbl-border)"
+            >
+              {navItems.map((item) => {
+                const active = location.pathname === item.to;
+                return (
+                  <RouterLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    style={{
+                      textDecoration: 'none',
+                      padding: '10px 8px',
+                      borderRadius: '8px',
+                      fontSize: '15px',
+                      fontWeight: active ? 600 : 400,
+                      color: active ? 'var(--dbl-text)' : 'var(--dbl-secondary)',
+                      backgroundColor: active ? 'var(--dbl-surface-2)' : 'transparent'
+                    }}
+                  >
+                    {item.label}
+                  </RouterLink>
+                );
+              })}
+            </Stack>
+          )}
         </Container>
       </Box>
       <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />

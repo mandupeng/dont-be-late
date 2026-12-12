@@ -233,6 +233,7 @@ export function AppDashboardPage() {
                   </Box>
                   <Button
                     size="sm"
+                    flexShrink={0}
                     borderRadius="8px"
                     bg={done ? 'var(--dbl-surface)' : 'var(--dbl-accent)'}
                     color={done ? 'var(--dbl-muted)' : 'var(--dbl-accent-fg)'}
@@ -299,8 +300,8 @@ export function AppDashboardPage() {
                   borderColor="var(--dbl-border)"
                 />
               </Box>
-              <HStack gap={3}>
-                <Box flex={1}>
+              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+                <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
                     도착 목표 시각
                   </Text>
@@ -312,7 +313,7 @@ export function AppDashboardPage() {
                     borderColor="var(--dbl-border)"
                   />
                 </Box>
-                <Box flex={1}>
+                <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
                     이동 시간(분)
                   </Text>
@@ -324,10 +325,10 @@ export function AppDashboardPage() {
                     borderColor="var(--dbl-border)"
                   />
                 </Box>
-              </HStack>
+              </SimpleGrid>
 
-              <HStack gap={3}>
-                <Box flex={1}>
+              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+                <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
                     집에서 역 도보(분)
                   </Text>
@@ -341,7 +342,7 @@ export function AppDashboardPage() {
                     borderColor="var(--dbl-border)"
                   />
                 </Box>
-                <Box flex={1}>
+                <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
                     깜빡 재진입 버퍼(분)
                   </Text>
@@ -355,7 +356,7 @@ export function AppDashboardPage() {
                     borderColor="var(--dbl-border)"
                   />
                 </Box>
-              </HStack>
+              </SimpleGrid>
 
               <HStack gap={2} wrap="wrap">
                 <Button
@@ -397,7 +398,7 @@ export function AppDashboardPage() {
               <Text fontSize="13px" fontWeight="600" color="var(--dbl-accent)">
                 권장 현관문 출발 시각
               </Text>
-              <Heading fontSize="42px" fontWeight="700" my={2} letterSpacing="-0.02em" className="tabular-nums">
+              <Heading fontSize={{ base: '32px', sm: '42px' }} fontWeight="700" my={2} letterSpacing="-0.02em" className="tabular-nums">
                 {departure.leaveTimeStr} 출발
               </Heading>
               <Text fontSize="14px" color="var(--dbl-muted)" mb={6} className="tabular-nums">
@@ -476,7 +477,7 @@ export function AppDashboardPage() {
             <Text fontSize="14px" color="var(--dbl-secondary)">
               {nearestMeeting?.title || '등록된 회의 없음'}
             </Text>
-            <Heading fontSize={{ base: '42px', md: '56px' }} fontWeight="700" fontFamily="mono" my={3} className="tabular-nums">
+            <Heading fontSize={{ base: '36px', sm: '48px', md: '56px' }} fontWeight="700" fontFamily="mono" my={3} className="tabular-nums">
               {countdownFormatted}
             </Heading>
 
@@ -495,6 +496,7 @@ export function AppDashboardPage() {
                   </Text>
                   <Button
                     size="sm"
+                    flexShrink={0}
                     borderRadius="8px"
                     bg={nearestMeeting.completed ? 'var(--dbl-accent)' : 'var(--dbl-surface)'}
                     color={nearestMeeting.completed ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}

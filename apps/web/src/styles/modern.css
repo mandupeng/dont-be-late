@@ -103,6 +103,17 @@ html[data-theme='dark'][data-mode='enterprise'] {
   --dbl-accent-fg: #0b132b;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   background-color: var(--dbl-bg);
@@ -162,7 +173,18 @@ dialog::backdrop {
   .no-print {
     display: none !important;
   }
-  body {
+  *,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
     background: #ffffff !important;
     color: #000000 !important;
   }

@@ -159,6 +159,7 @@ export function EnterprisePage() {
           <Button
             h="42px"
             px={6}
+            w={{ base: 'full', md: 'auto' }}
             borderRadius="10px"
             bg="var(--dbl-accent)"
             color="var(--dbl-accent-fg)"
@@ -171,6 +172,7 @@ export function EnterprisePage() {
             <Button
               h="42px"
               px={5}
+              w={{ base: 'full', md: 'auto' }}
               borderRadius="10px"
               variant="outline"
               borderColor="var(--dbl-border)"
@@ -205,7 +207,7 @@ export function EnterprisePage() {
             </Text>
           </Flex>
 
-          <SimpleGrid columns={2} gap={4} fontSize="14px" mb={6}>
+          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4} fontSize="14px" mb={6}>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
                 영수증 번호

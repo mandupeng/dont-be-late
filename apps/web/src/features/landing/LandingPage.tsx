@@ -92,12 +92,21 @@ export function LandingPage() {
           {/* Real Product Moment — Live Departure & Focus Window */}
           <Box
             gridColumn={{ lg: 'span 6' }}
-            p={6}
+            minW={0}
+            p={{ base: 5, sm: 6 }}
             borderRadius="16px"
             bg="var(--dbl-surface)"
             border="1px solid var(--dbl-border)"
           >
-            <Flex justify="space-between" align="center" pb={4} mb={5} borderBottom="1px solid var(--dbl-border)">
+            <Flex
+              justify="space-between"
+              align="center"
+              wrap="wrap"
+              gap={2}
+              pb={4}
+              mb={5}
+              borderBottom="1px solid var(--dbl-border)"
+            >
               <HStack gap={2}>
                 <Box w="8px" h="8px" borderRadius="full" bg="var(--dbl-accent)" />
                 <Text fontSize="13px" fontWeight="600" color="var(--dbl-secondary)">
@@ -109,20 +118,20 @@ export function LandingPage() {
               </Text>
             </Flex>
 
-            <Flex justify="space-between" align="baseline" mb={6}>
+            <Flex justify="space-between" align="baseline" wrap="wrap" gap={4} mb={6}>
               <Box>
                 <Text fontSize="13px" color="var(--dbl-muted)" mb={1}>
                   현관문 출발 시각
                 </Text>
-                <Text fontSize="40px" fontWeight="700" letterSpacing="-0.02em" className="tabular-nums">
+                <Text fontSize={{ base: '32px', sm: '40px' }} fontWeight="700" letterSpacing="-0.02em" className="tabular-nums">
                   16:02
                 </Text>
               </Box>
-              <Box textAlign="right">
+              <Box textAlign={{ base: 'left', sm: 'right' }}>
                 <Text fontSize="13px" color="var(--dbl-muted)" mb={1}>
                   다음 회의까지
                 </Text>
-                <Text fontSize="24px" fontWeight="600" color="var(--dbl-accent)" className="tabular-nums">
+                <Text fontSize={{ base: '20px', sm: '24px' }} fontWeight="600" color="var(--dbl-accent)" className="tabular-nums">
                   01:30:00
                 </Text>
               </Box>
