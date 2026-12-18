@@ -408,31 +408,37 @@ export function AppDashboardPage() {
                 {t('app.bufferSummary', { min: departure.totalBufferMin, dest: destination })}
               </Text>
 
-              {taxiActive && (
-                <Box
-                  p={5}
-                  borderRadius="12px"
-                  bg="var(--dbl-surface-2)"
-                  border="1px solid"
-                  borderColor={taxiSecondsLeft === 0 ? '#e5484d' : 'var(--dbl-accent)'}
-                  mb={5}
-                >
-                  <HStack gap={2} mb={2}>
-                    {taxiSecondsLeft === 0 ? (
-                      <PhoneCall size={16} strokeWidth={1.5} color="#e5484d" />
-                    ) : (
-                      <BellRing size={16} strokeWidth={1.5} color="var(--dbl-accent)" />
-                    )}
-                    <Text fontWeight="600" fontSize="14px">
-                      {taxiSecondsLeft === 0 ? t('app.taxiAlertCall') : t('app.taxiAlertReady')}
-                    </Text>
-                  </HStack>
-                  <Text fontSize="28px" fontWeight="700" fontFamily="mono" className="tabular-nums">
-                    {String(Math.floor(taxiSecondsLeft / 60)).padStart(2, '0')}:
-                    {String(taxiSecondsLeft % 60).padStart(2, '0')}
+              <Box
+                p={5}
+                borderRadius="12px"
+                bg="var(--dbl-surface-2)"
+                border="1px solid"
+                borderColor={
+                  !taxiActive
+                    ? 'var(--dbl-border)'
+                    : taxiSecondsLeft === 0
+                      ? '#e5484d'
+                      : 'var(--dbl-accent)'
+                }
+                mb={5}
+              >
+                <HStack gap={2} mb={2}>
+                  {taxiActive && taxiSecondsLeft === 0 ? (
+                    <PhoneCall size={16} strokeWidth={1.5} color="#e5484d" />
+                  ) : (
+                    <BellRing size={16} strokeWidth={1.5} color="var(--dbl-accent)" />
+                  )}
+                  <Text fontWeight="600" fontSize="14px">
+                    {taxiActive && taxiSecondsLeft === 0
+                      ? t('app.taxiAlertCall')
+                      : t('app.taxiAlertReady')}
                   </Text>
-                </Box>
-              )}
+                </HStack>
+                <Text fontSize="28px" fontWeight="700" fontFamily="mono" className="tabular-nums">
+                  {String(Math.floor(taxiSecondsLeft / 60)).padStart(2, '0')}:
+                  {String(taxiSecondsLeft % 60).padStart(2, '0')}
+                </Text>
+              </Box>
             </Box>
 
             <Stack gap={2.5}>
@@ -460,7 +466,7 @@ export function AppDashboardPage() {
                   setDoorVerified(true);
                 }}
               >
-                <DoorOpen size={16} strokeWidth={1.5} style={{ marginRight: '8px' }} />
+                <DoorOpen size={16} strokeWidth={1.5} />
                 {doorVerified ? t('app.doorVerifyDone') : t('app.doorVerifyBtn')}
               </Button>
             </Stack>

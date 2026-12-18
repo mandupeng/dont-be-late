@@ -148,19 +148,22 @@ export function PricingPage() {
         </HStack>
       </Flex>
 
-      {statusMsg && (
-        <Box
-          mb={8}
-          p={4}
-          borderRadius="12px"
-          bg="var(--dbl-surface)"
-          border="1px solid var(--dbl-accent)"
-          fontSize="14px"
-          fontWeight="500"
-        >
-          {statusMsg}
-        </Box>
-      )}
+      <Box
+        mb={6}
+        p={3.5}
+        minH="48px"
+        display="flex"
+        alignItems="center"
+        borderRadius="12px"
+        bg="var(--dbl-surface)"
+        border="1px solid"
+        borderColor={statusMsg ? 'var(--dbl-accent)' : 'transparent'}
+        visibility={statusMsg ? 'visible' : 'hidden'}
+        fontSize="14px"
+        fontWeight="500"
+      >
+        {statusMsg || '\u00A0'}
+      </Box>
 
       <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={12}>
         {PERSONAL_PLANS.map((plan) => {
@@ -298,16 +301,22 @@ export function PricingPage() {
               {t('pricing.giftBtn')}
             </Button>
 
-            {generatedCode && (
-              <Box p={4} borderRadius="10px" bg="var(--dbl-surface-2)" border="1px solid var(--dbl-border)">
-                <Text fontSize="12px" color="var(--dbl-muted)">
-                  {t('pricing.giftCodeLabel')}
-                </Text>
-                <Text fontSize="18px" fontWeight="600" fontFamily="mono" mt={1} wordBreak="break-all" className="tabular-nums">
-                  {generatedCode}
-                </Text>
-              </Box>
-            )}
+            <Box
+              p={4}
+              minH="74px"
+              borderRadius="10px"
+              bg="var(--dbl-surface-2)"
+              border="1px solid"
+              borderColor={generatedCode ? 'var(--dbl-border)' : 'transparent'}
+              visibility={generatedCode ? 'visible' : 'hidden'}
+            >
+              <Text fontSize="12px" color="var(--dbl-muted)">
+                {t('pricing.giftCodeLabel')}
+              </Text>
+              <Text fontSize="18px" fontWeight="600" fontFamily="mono" mt={1} wordBreak="break-all" className="tabular-nums">
+                {generatedCode || 'DBL-0000-0000'}
+              </Text>
+            </Box>
           </Stack>
 
           <Flex direction="column" justify="center" gap={4} p={6} borderRadius="12px" bg="var(--dbl-surface-2)">

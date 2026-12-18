@@ -181,7 +181,7 @@ export function EnterprisePage() {
                 window.print();
               }}
             >
-              <Download size={15} strokeWidth={1.5} style={{ marginRight: '8px' }} />
+              <Download size={15} strokeWidth={1.5} />
               {t('enterprise.downloadProof')}
             </Button>
           )}

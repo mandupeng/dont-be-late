@@ -56,7 +56,7 @@ export function Navbar() {
               </HStack>
             </RouterLink>
 
-            <HStack gap={6} display={{ base: 'none', md: 'flex' }}>
+            <HStack gap={5} display={{ base: 'none', md: 'flex' }} whiteSpace="nowrap">
               {navItems.map((item) => {
                 const active = location.pathname === item.to;
                 return (
@@ -99,6 +99,7 @@ export function Navbar() {
                     outline: 'none',
                     fontSize: '12px',
                     fontWeight: 500,
+                    width: '86px',
                     cursor: 'pointer'
                   }}
                 >
