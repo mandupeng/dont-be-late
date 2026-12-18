@@ -3,7 +3,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'dont_be_late.db');
+const dbPath =
+  process.env.DB_PATH ||
+  (process.env.VERCEL
+    ? '/tmp/dont_be_late.db'
+    : path.join(__dirname, '..', 'dont_be_late.db'));
 
 export const db = new Database(dbPath);
 

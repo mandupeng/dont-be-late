@@ -543,10 +543,12 @@ export function createApp(deps: AppDependencies = {}) {
 }
 
 const isMain = process.argv[1]?.endsWith('index.ts') || process.argv[1]?.endsWith('index.js');
-if (isMain && process.env.NODE_ENV !== 'test') {
+if (isMain && process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   const port = Number(process.env.PORT || 4000);
   const app = createApp();
   app.listen(port, () => {
     console.log(`Don't Be Late API listening on http://localhost:${port}`);
   });
 }
+
+export default createApp();
