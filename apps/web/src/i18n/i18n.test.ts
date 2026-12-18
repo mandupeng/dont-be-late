@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { ar } from './locales/ar';
+import { de } from './locales/de';
 import { en } from './locales/en';
+import { es } from './locales/es';
+import { fr } from './locales/fr';
 import { ja } from './locales/ja';
 import { ko } from './locales/ko';
+import { pt } from './locales/pt';
+import { zhCN } from './locales/zh-CN';
+import { zhTW } from './locales/zh-TW';
 
 function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   const keys: string[] = [];
@@ -17,13 +24,12 @@ function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   return keys.sort();
 }
 
-describe('i18n locale bundles', () => {
-  it('has identical keys and non-empty translations across ko, en, and ja', () => {
+describe('i18n locale bundles (10 languages)', () => {
+  it('has identical keys and non-empty translations across all 10 locales', () => {
     const koKeys = collectKeys(ko);
-    const enKeys = collectKeys(en);
-    const jaKeys = collectKeys(ja);
-
-    expect(enKeys).toEqual(koKeys);
-    expect(jaKeys).toEqual(koKeys);
+    const locales = { en, ja, zhCN, zhTW, es, fr, de, pt, ar };
+    for (const [name, bundle] of Object.entries(locales)) {
+      expect(collectKeys(bundle), `Key mismatch in ${name}`).toEqual(koKeys);
+    }
   });
 });

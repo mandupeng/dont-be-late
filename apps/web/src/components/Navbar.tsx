@@ -3,6 +3,7 @@ import { Clock, Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { SUPPORTED_LANGUAGES } from '../i18n';
 import { useAppStore } from '../stores/useAppStore';
 import { AuthDialog } from './AuthDialog';
 
@@ -101,15 +102,11 @@ export function Navbar() {
                     cursor: 'pointer'
                   }}
                 >
-                  <option value="ko" style={{ color: '#111' }}>
-                    한국어
-                  </option>
-                  <option value="en" style={{ color: '#111' }}>
-                    English
-                  </option>
-                  <option value="ja" style={{ color: '#111' }}>
-                    日本語
-                  </option>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code} style={{ color: '#111' }}>
+                      {lang.label}
+                    </option>
+                  ))}
                 </select>
               </Flex>
 
