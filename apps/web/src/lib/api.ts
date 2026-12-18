@@ -1,4 +1,4 @@
-export type Currency = 'KRW' | 'USD' | 'JPY';
+export type Currency = 'KRW' | 'USD' | 'JPY' | 'EUR' | 'CNY' | 'TWD' | 'BRL';
 
 export interface UserProfile {
   id: string;
@@ -9,6 +9,28 @@ export interface UserProfile {
 }
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+export function getCurrencyForLanguage(lang: string): Currency {
+  const code = lang.toLowerCase();
+  if (code.startsWith('ko')) return 'KRW';
+  if (code.startsWith('ja')) return 'JPY';
+  if (code === 'zh-tw' || code === 'zh-hk' || code === 'zh-hant') return 'TWD';
+  if (code.startsWith('zh')) return 'CNY';
+  if (code.startsWith('fr') || code.startsWith('de') || code.startsWith('es')) return 'EUR';
+  if (code.startsWith('pt')) return 'BRL';
+  return 'USD';
+}
+
+const ZERO_DECIMAL_CURRENCIES = new Set<Currency>(['KRW', 'JPY']);
+
+export function formatPrice(amount: number, currency: Currency, locale = 'en-US'): string {
+  const majorAmount = ZERO_DECIMAL_CURRENCIES.has(currency) ? amount : amount / 100;
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: ZERO_DECIMAL_CURRENCIES.has(currency) ? 0 : 2
+  }).format(majorAmount);
+}
 
 export async function apiRequest<T>(
   path: string,
@@ -31,10 +53,4 @@ export async function apiRequest<T>(
     throw new Error(err.error || `HTTP ${res.status}`);
   }
   return res.json() as Promise<T>;
-}
-
-export function formatPrice(amount: number, currency: Currency): string {
-  if (currency === 'KRW') return `₩${amount.toLocaleString('ko-KR')}`;
-  if (currency === 'JPY') return `¥${amount.toLocaleString('ja-JP')}`;
-  return `$${(amount / 100).toFixed(2)}`;
 }

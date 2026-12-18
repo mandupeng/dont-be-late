@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Currency, UserProfile } from '../lib/api';
+import type { UserProfile } from '../lib/api';
 
 export interface HomeVars {
   hasElevator: boolean;
@@ -19,14 +19,12 @@ export interface MeetingItem {
 interface AppState {
   token: string | null;
   user: UserProfile | null;
-  currency: Currency;
   colorMode: 'light' | 'dark';
   homeVars: HomeVars;
   meetings: MeetingItem[];
   lastReceiptId: string | null;
   setAuth: (token: string, user: UserProfile) => void;
   logout: () => void;
-  setCurrency: (currency: Currency) => void;
   toggleColorMode: () => void;
   setHomeVars: (vars: HomeVars) => void;
   addMeeting: (meeting: MeetingItem) => void;
@@ -39,7 +37,6 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       token: null,
       user: null,
-      currency: 'KRW',
       colorMode: 'dark',
       homeVars: {
         hasElevator: true,
@@ -58,7 +55,6 @@ export const useAppStore = create<AppState>()(
       lastReceiptId: null,
       setAuth: (token, user) => set({ token, user }),
       logout: () => set({ token: null, user: null }),
-      setCurrency: (currency) => set({ currency }),
       toggleColorMode: () =>
         set((state) => {
           const next = state.colorMode === 'dark' ? 'light' : 'dark';

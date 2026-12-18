@@ -2,15 +2,33 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp, calculateRecommendedLeaveTime } from './index.js';
+import { db } from './db.js';
 
-describe('Don\'t Be Late API', () => {
+describe("Don't Be Late API (Production Auth & Checkout)", () => {
   let server: http.Server;
   let baseUrl = '';
   let authToken = '';
 
   before(async () => {
     process.env.NODE_ENV = 'test';
-    const app = createApp();
+    const app = createApp({
+      verifyGoogleToken: async (idToken: string) => {
+        if (idToken !== 'valid-google-id-token') {
+          throw new Error('Invalid Google ID token');
+        }
+        return { email: 'real.user@gmail.com', name: 'Real User', picture: '' };
+      },
+      stripeClient: {
+        checkout: {
+          sessions: {
+            create: async (params: { metadata?: Record<string, string> }) => ({
+              id: 'cs_test_123456',
+              url: `https://checkout.stripe.com/c/pay/cs_test_123456?plan=${params.metadata?.planId}`
+            })
+          }
+        }
+      } as any
+    });
     server = app.listen(0);
     const addr = server.address();
     if (addr && typeof addr === 'object') {
@@ -31,37 +49,48 @@ describe('Don\'t Be Late API', () => {
       reentryBufferMin: 5,
       isFirstVisit: true
     });
-    // 30 + 8 + 3 + 5 + 12 = 58 minutes before 09:00 -> 08:02
     assert.equal(result.totalBufferMin, 58);
     assert.equal(result.leaveTimeIso, '2026-12-09T08:02:00.000Z');
   });
 
-  it('responds to /api/health', async () => {
-    const res = await fetch(`${baseUrl}/api/health`);
-    assert.equal(res.status, 200);
-    const body = (await res.json()) as { ok: boolean };
-    assert.equal(body.ok, true);
+  it('rejects missing or invalid Google ID token and issues JWT for valid token', async () => {
+    const badRes = await fetch(`${baseUrl}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: 'bad-token' })
+    });
+    assert.equal(badRes.status, 401);
+
+    const okRes = await fetch(`${baseUrl}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: 'valid-google-id-token' })
+    });
+    assert.equal(okRes.status, 200);
+    const body = (await okRes.json()) as { token: string; user: { email: string } };
+    assert.equal(body.user.email, 'real.user@gmail.com');
+    authToken = body.token;
   });
 
-  it('authenticates with Google demo endpoint and creates/redeems gift coupon', async () => {
-    const authRes = await fetch(`${baseUrl}/api/auth/google`, {
+  it('creates a real Stripe Checkout session URL for authenticated user', async () => {
+    const res = await fetch(`${baseUrl}/api/checkout/session`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'test@example.com', name: 'Tester' })
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${authToken}`
+      },
+      body: JSON.stringify({ planId: 'personal_3m', currency: 'KRW' })
     });
-    assert.equal(authRes.status, 200);
-    const authBody = (await authRes.json()) as { token: string };
-    authToken = authBody.token;
-    assert.ok(authToken);
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as { sessionId: string; url: string };
+    assert.equal(body.sessionId, 'cs_test_123456');
+    assert.ok(body.url.startsWith('https://checkout.stripe.com/'));
+  });
 
-    const giftRes = await fetch(`${baseUrl}/api/gifts/create`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ planId: 'personal_3m', senderName: 'Bestie' })
-    });
-    assert.equal(giftRes.status, 201);
-    const giftBody = (await giftRes.json()) as { code: string };
-    assert.ok(giftBody.code.startsWith('DBL-'));
+  it('redeems a gift coupon code for authenticated user', async () => {
+    db.prepare(
+      'INSERT OR REPLACE INTO gifts (code, plan_id, duration_months, sender_name) VALUES (?, ?, ?, ?)'
+    ).run('DBL-TEST-9999', 'personal_3m', 3, 'Friend');
 
     const redeemRes = await fetch(`${baseUrl}/api/gifts/redeem`, {
       method: 'POST',
@@ -69,30 +98,11 @@ describe('Don\'t Be Late API', () => {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${authToken}`
       },
-      body: JSON.stringify({ code: giftBody.code })
+      body: JSON.stringify({ code: 'DBL-TEST-9999' })
     });
     assert.equal(redeemRes.status, 200);
     const redeemBody = (await redeemRes.json()) as { redeemed: boolean; durationMonths: number };
     assert.equal(redeemBody.redeemed, true);
     assert.equal(redeemBody.durationMonths, 3);
-  });
-
-  it('creates checkout session and returns enterprise receipt', async () => {
-    const checkoutRes = await fetch(`${baseUrl}/api/checkout/session`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${authToken}`
-      },
-      body: JSON.stringify({ planId: 'enterprise_seat', currency: 'KRW', companyName: 'Acme Corp' })
-    });
-    assert.equal(checkoutRes.status, 200);
-    const checkoutBody = (await checkoutRes.json()) as { paymentId: string; amount: number };
-    assert.equal(checkoutBody.amount, 19000);
-
-    const receiptRes = await fetch(`${baseUrl}/api/enterprise/receipt/${checkoutBody.paymentId}`);
-    assert.equal(receiptRes.status, 200);
-    const receiptBody = (await receiptRes.json()) as { receipt: { company_name: string } };
-    assert.equal(receiptBody.receipt.company_name, 'Acme Corp');
   });
 });

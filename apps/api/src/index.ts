@@ -2,9 +2,15 @@ import express from 'express';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
+import Stripe from 'stripe';
+import { OAuth2Client } from 'google-auth-library';
 import { db } from './db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dont-be-late-dev-secret-2026';
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
+const WEB_ORIGIN = process.env.WEB_ORIGIN || 'http://localhost:5173';
 
 export interface AuthPayload {
   userId: string;
@@ -12,33 +18,35 @@ export interface AuthPayload {
   name: string;
 }
 
+export type CurrencyCode = 'KRW' | 'USD' | 'JPY' | 'EUR' | 'CNY' | 'TWD' | 'BRL';
+
 export const PLANS = [
   {
     id: 'personal_1m',
     category: 'personal',
     durationMonths: 1,
-    prices: { USD: 999, KRW: 12900, JPY: 1500 },
+    prices: { USD: 999, KRW: 12900, JPY: 1500, EUR: 899, CNY: 6800, TWD: 30000, BRL: 4990 },
     features: ['game_mode', 'ghost_taxi', 'i18n']
   },
   {
     id: 'personal_3m',
     category: 'personal',
     durationMonths: 3,
-    prices: { USD: 2499, KRW: 33000, JPY: 3800 },
+    prices: { USD: 2499, KRW: 33000, JPY: 3800, EUR: 2299, CNY: 17800, TWD: 78000, BRL: 12900 },
     features: ['game_mode', 'ghost_taxi', 'i18n', 'habit_report']
   },
   {
     id: 'personal_12m',
     category: 'personal',
     durationMonths: 12,
-    prices: { USD: 7999, KRW: 99000, JPY: 11800 },
+    prices: { USD: 7999, KRW: 99000, JPY: 11800, EUR: 7499, CNY: 56800, TWD: 249000, BRL: 39900 },
     features: ['game_mode', 'ghost_taxi', 'i18n', 'habit_report', 'custom_badges']
   },
   {
     id: 'enterprise_seat',
     category: 'enterprise',
     durationMonths: 1,
-    prices: { USD: 1499, KRW: 19000, JPY: 2200 },
+    prices: { USD: 1499, KRW: 19000, JPY: 2200, EUR: 1399, CNY: 9800, TWD: 45000, BRL: 7900 },
     features: ['all_personal', 'meeting_timer', 'one_thing_focus', 'company_receipt_pdf']
   }
 ];
@@ -84,49 +92,142 @@ function authenticate(req: express.Request, res: express.Response, next: express
   }
 }
 
-export function createApp() {
+export interface AppDependencies {
+  verifyGoogleToken?: (idToken: string) => Promise<{ email: string; name: string; picture?: string }>;
+  stripeClient?: Stripe | null;
+}
+
+export function createApp(deps: AppDependencies = {}) {
   const app = express();
   app.use(cors());
+
+  const oauthClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
+  const stripe =
+    deps.stripeClient !== undefined
+      ? deps.stripeClient
+      : STRIPE_SECRET_KEY
+        ? new Stripe(STRIPE_SECRET_KEY)
+        : null;
+
+  const verifyGoogleToken =
+    deps.verifyGoogleToken ||
+    (async (idToken: string) => {
+      if (!oauthClient || !GOOGLE_CLIENT_ID) {
+        throw new Error('GOOGLE_CLIENT_ID is not configured on the server');
+      }
+      const ticket = await oauthClient.verifyIdToken({
+        idToken,
+        audience: GOOGLE_CLIENT_ID
+      });
+      const payload = ticket.getPayload();
+      if (!payload?.email) {
+        throw new Error('Invalid Google ID token payload');
+      }
+      return {
+        email: payload.email,
+        name: payload.name || payload.email.split('@')[0],
+        picture: payload.picture
+      };
+    });
+
+  // Stripe Webhook must read raw body before express.json()
+  app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), (req, res) => {
+    if (!stripe || !STRIPE_WEBHOOK_SECRET) {
+      res.status(503).json({ error: 'Stripe webhook not configured' });
+      return;
+    }
+    const sig = req.headers['stripe-signature'];
+    if (!sig || typeof sig !== 'string') {
+      res.status(400).json({ error: 'Missing stripe-signature' });
+      return;
+    }
+
+    try {
+      const event = stripe.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET);
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const meta = session.metadata || {};
+        const userId = meta.userId || 'guest';
+        const planId = meta.planId || 'personal_1m';
+        const currency = (session.currency || 'usd').toUpperCase();
+        const amount = session.amount_total || 0;
+
+        if (meta.giftType === 'friend_coupon') {
+          const plan = PLANS.find((p) => p.id === planId);
+          const code = `DBL-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+          db.prepare(
+            'INSERT OR IGNORE INTO gifts (code, plan_id, duration_months, sender_name, message) VALUES (?, ?, ?, ?, ?)'
+          ).run(code, planId, plan?.durationMonths || 1, meta.senderName || 'Friend', meta.giftMessage || '');
+        } else {
+          db.prepare(
+            'INSERT OR REPLACE INTO payments (id, user_id, plan_id, currency, amount, company_name, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
+          ).run(session.id, userId, planId, currency, amount, meta.companyName || null, 'paid');
+          if (userId !== 'guest') {
+            db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(planId, userId);
+          }
+        }
+      }
+      res.json({ received: true });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Webhook error' });
+    }
+  });
+
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'dont-be-late-api', timestamp: new Date().toISOString() });
+    res.json({
+      ok: true,
+      service: 'dont-be-late-api',
+      googleConfigured: Boolean(GOOGLE_CLIENT_ID),
+      stripeConfigured: Boolean(stripe),
+      timestamp: new Date().toISOString()
+    });
   });
 
-  // Google OAuth (supports real Google ID token payload or demo sign-in)
-  app.post('/api/auth/google', (req, res) => {
-    const { email, name, avatarUrl } = req.body as {
-      email?: string;
-      name?: string;
-      avatarUrl?: string;
-    };
-    const resolvedEmail = email || 'adhd.hero@gmail.com';
-    const resolvedName = name || 'Time Hero';
-    const existing = db.prepare('SELECT * FROM users WHERE email = ?').get(resolvedEmail) as
-      | { id: string; email: string; name: string; avatar_url: string; plan: string }
-      | undefined;
-
-    let user = existing;
-    if (!user) {
-      const id = `usr_${crypto.randomUUID().slice(0, 8)}`;
-      db.prepare('INSERT INTO users (id, email, name, avatar_url, plan) VALUES (?, ?, ?, ?, ?)').run(
-        id,
-        resolvedEmail,
-        resolvedName,
-        avatarUrl || '',
-        'free'
-      );
-      db.prepare('INSERT OR IGNORE INTO home_vars (user_id) VALUES (?)').run(id);
-      user = { id, email: resolvedEmail, name: resolvedName, avatar_url: avatarUrl || '', plan: 'free' };
+  // Real Google OAuth ID Token verification
+  app.post('/api/auth/google', async (req, res) => {
+    const { idToken } = req.body as { idToken?: string };
+    if (!idToken) {
+      res.status(400).json({ error: 'Missing Google idToken' });
+      return;
     }
 
-    const token = jwt.sign(
-      { userId: user.id, email: user.email, name: user.name } satisfies AuthPayload,
-      JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+    try {
+      const profile = await verifyGoogleToken(idToken);
+      let user = db.prepare('SELECT * FROM users WHERE email = ?').get(profile.email) as
+        | { id: string; email: string; name: string; avatar_url: string; plan: string }
+        | undefined;
 
-    res.json({ token, user });
+      if (!user) {
+        const id = `usr_${crypto.randomUUID().slice(0, 8)}`;
+        db.prepare('INSERT INTO users (id, email, name, avatar_url, plan) VALUES (?, ?, ?, ?, ?)').run(
+          id,
+          profile.email,
+          profile.name,
+          profile.picture || '',
+          'free'
+        );
+        db.prepare('INSERT OR IGNORE INTO home_vars (user_id) VALUES (?)').run(id);
+        user = {
+          id,
+          email: profile.email,
+          name: profile.name,
+          avatar_url: profile.picture || '',
+          plan: 'free'
+        };
+      }
+
+      const token = jwt.sign(
+        { userId: user.id, email: user.email, name: user.name } satisfies AuthPayload,
+        JWT_SECRET,
+        { expiresIn: '7d' }
+      );
+
+      res.json({ token, user });
+    } catch (err) {
+      res.status(401).json({ error: err instanceof Error ? err.message : 'Google authentication failed' });
+    }
   });
 
   app.get('/api/auth/me', authenticate, (req, res) => {
@@ -143,12 +244,24 @@ export function createApp() {
     res.json({ plans: PLANS });
   });
 
-  app.post('/api/checkout/session', authenticate, (req, res) => {
+  // Real Stripe Checkout Session (no demo payment)
+  app.post('/api/checkout/session', authenticate, async (req, res) => {
+    if (!stripe) {
+      res.status(503).json({ error: 'Stripe is not configured on the server (STRIPE_SECRET_KEY missing)' });
+      return;
+    }
+
     const authUser = (req as express.Request & { user: AuthPayload }).user;
-    const { planId, currency = 'USD', companyName } = req.body as {
+    const {
+      planId,
+      currency = 'USD',
+      companyName,
+      returnPath = '/#/pricing'
+    } = req.body as {
       planId: string;
-      currency?: 'USD' | 'KRW' | 'JPY';
+      currency?: CurrencyCode;
       companyName?: string;
+      returnPath?: string;
     };
 
     const plan = PLANS.find((p) => p.id === planId);
@@ -157,30 +270,64 @@ export function createApp() {
       return;
     }
 
-    const paymentId = `pay_${crypto.randomUUID().slice(0, 10)}`;
-    const amount = plan.prices[currency] ?? plan.prices.USD;
+    const unitAmount = plan.prices[currency] ?? plan.prices.USD;
+    const origin = req.headers.origin || WEB_ORIGIN;
 
-    db.prepare(
-      'INSERT INTO payments (id, user_id, plan_id, currency, amount, company_name, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    ).run(paymentId, authUser.userId, planId, currency, amount, companyName || null, 'paid');
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: 'subscription',
+        customer_email: authUser.email,
+        line_items: [
+          {
+            price_data: {
+              currency: currency.toLowerCase(),
+              product_data: {
+                name: `Don't Be Late — ${plan.id}`,
+                description:
+                  plan.category === 'enterprise'
+                    ? 'Enterprise Time-Focus & Meeting Timer Seat'
+                    : `${plan.durationMonths}-Month Personal Pass`
+              },
+              unit_amount: unitAmount,
+              recurring: {
+                interval: plan.durationMonths === 12 ? 'year' : 'month',
+                interval_count: plan.durationMonths === 3 ? 3 : 1
+              }
+            },
+            quantity: 1
+          }
+        ],
+        metadata: {
+          userId: authUser.userId,
+          planId: plan.id,
+          companyName: companyName || ''
+        },
+        success_url: `${origin}${returnPath}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}${returnPath}?checkout=cancel`
+      });
 
-    db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(planId, authUser.userId);
-
-    res.json({
-      paymentId,
-      planId,
-      currency,
-      amount,
-      status: 'paid',
-      receiptUrl: `/api/enterprise/receipt/${paymentId}`
-    });
+      res.json({ sessionId: session.id, url: session.url });
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : 'Stripe checkout failed' });
+    }
   });
 
-  app.post('/api/gifts/create', (req, res) => {
-    const { planId = 'personal_1m', senderName = 'A Caring Friend', recipientEmail, message } = req.body as {
+  // Real Stripe Checkout for Friend Gift Pass
+  app.post('/api/gifts/checkout', async (req, res) => {
+    if (!stripe) {
+      res.status(503).json({ error: 'Stripe is not configured on the server (STRIPE_SECRET_KEY missing)' });
+      return;
+    }
+
+    const {
+      planId = 'personal_1m',
+      currency = 'USD',
+      senderName = 'Friend',
+      message = ''
+    } = req.body as {
       planId?: string;
+      currency?: CurrencyCode;
       senderName?: string;
-      recipientEmail?: string;
       message?: string;
     };
 
@@ -190,15 +337,38 @@ export function createApp() {
       return;
     }
 
-    const part1 = crypto.randomBytes(2).toString('hex').toUpperCase();
-    const part2 = crypto.randomBytes(2).toString('hex').toUpperCase();
-    const code = `DBL-${part1}-${part2}`;
+    const unitAmount = plan.prices[currency] ?? plan.prices.USD;
+    const origin = req.headers.origin || WEB_ORIGIN;
 
-    db.prepare(
-      'INSERT INTO gifts (code, plan_id, duration_months, sender_name, recipient_email, message) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(code, plan.id, plan.durationMonths, senderName, recipientEmail || null, message || null);
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        line_items: [
+          {
+            price_data: {
+              currency: currency.toLowerCase(),
+              product_data: {
+                name: `Don't Be Late Friend Gift Pass (${plan.durationMonths}m)`
+              },
+              unit_amount: unitAmount
+            },
+            quantity: 1
+          }
+        ],
+        metadata: {
+          giftType: 'friend_coupon',
+          planId: plan.id,
+          senderName,
+          giftMessage: message
+        },
+        success_url: `${origin}/#/pricing?gift=success&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/#/pricing?gift=cancel`
+      });
 
-    res.status(201).json({ code, planId: plan.id, durationMonths: plan.durationMonths, senderName });
+      res.json({ sessionId: session.id, url: session.url });
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : 'Stripe gift checkout failed' });
+    }
   });
 
   app.post('/api/gifts/redeem', authenticate, (req, res) => {
