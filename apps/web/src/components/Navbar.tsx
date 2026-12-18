@@ -20,11 +20,8 @@ export function Navbar() {
     { to: '/app', label: t('nav.app') }
   ];
 
-  const cycleLang = () => {
-    const order = ['ko', 'en', 'ja'];
-    const next = order[(order.indexOf(i18n.language) + 1) % order.length];
-    i18n.changeLanguage(next);
-    document.documentElement.lang = next;
+  const handleLangChange = (lng: string) => {
+    i18n.changeLanguage(lng);
   };
 
   return (
@@ -80,20 +77,41 @@ export function Navbar() {
             </HStack>
 
             <HStack gap={1.5} flexShrink={0}>
-              <Button
-                size="xs"
-                variant="ghost"
-                onClick={cycleLang}
-                borderRadius="8px"
-                aria-label="Switch language"
-                color="var(--dbl-secondary)"
+              <Flex
+                align="center"
+                gap={1}
                 px={2}
+                h="30px"
+                borderRadius="8px"
+                border="1px solid var(--dbl-border)"
+                color="var(--dbl-secondary)"
               >
-                <Globe size={15} strokeWidth={1.5} />
-                <Text ml={1} fontSize="11px">
-                  {i18n.language.toUpperCase()}
-                </Text>
-              </Button>
+                <Globe size={14} strokeWidth={1.5} />
+                <select
+                  aria-label={t('nav.languageLabel')}
+                  value={i18n.language}
+                  onChange={(e) => handleLangChange(e.target.value)}
+                  style={{
+                    background: 'transparent',
+                    color: 'var(--dbl-text)',
+                    border: 'none',
+                    outline: 'none',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value="ko" style={{ color: '#111' }}>
+                    한국어
+                  </option>
+                  <option value="en" style={{ color: '#111' }}>
+                    English
+                  </option>
+                  <option value="ja" style={{ color: '#111' }}>
+                    日本語
+                  </option>
+                </select>
+              </Flex>
 
               <Button
                 size="xs"
@@ -130,7 +148,7 @@ export function Navbar() {
                   onClick={() => setAuthOpen(true)}
                 >
                   <Box display={{ base: 'none', sm: 'inline' }}>{t('nav.login')}</Box>
-                  <Box display={{ base: 'inline', sm: 'none' }}>로그인</Box>
+                  <Box display={{ base: 'inline', sm: 'none' }}>{t('nav.loginShort')}</Box>
                 </Button>
               )}
 
@@ -139,7 +157,7 @@ export function Navbar() {
                 size="xs"
                 variant="ghost"
                 borderRadius="8px"
-                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 color="var(--dbl-text)"
                 px={2}
@@ -149,7 +167,6 @@ export function Navbar() {
             </HStack>
           </Flex>
 
-          {/* Mobile Navigation Drawer */}
           {mobileMenuOpen && (
             <Stack
               display={{ base: 'flex', md: 'none' }}

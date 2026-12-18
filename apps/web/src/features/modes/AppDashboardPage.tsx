@@ -12,19 +12,12 @@ import {
 } from '@chakra-ui/react';
 import { Award, BellRing, Car, CheckCircle2, DoorOpen, Gamepad2, PhoneCall, Timer } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { trackEvent } from '../../lib/analytics';
 import { useAppStore } from '../../stores/useAppStore';
 
 type ModeTab = 'game' | 'taxi' | 'enterprise';
-
-const INITIAL_STAGES = [
-  { id: 'prep', label: '1단계: 외출 준비 및 소지품 확인', targetMin: 15, badge: '준비 마스터' },
-  { id: 'door', label: '2단계: 현관문 나서기 (재진입 금지)', targetMin: 3, badge: '현관문 통과' },
-  { id: 'subway', label: '3단계: 지하철·버스 탑승', targetMin: 10, badge: '정시 승차' },
-  { id: 'transfer', label: '4단계: 환승 구간 통과', targetMin: 15, badge: '환승 완료' },
-  { id: 'arrive', label: '5단계: 목적지 도착', targetMin: 10, badge: '정시 도착' }
-];
 
 export function computeRecommendedDeparture(params: {
   arrivalTimeStr: string;
@@ -52,15 +45,26 @@ export function computeRecommendedDeparture(params: {
 }
 
 export function AppDashboardPage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('mode') as ModeTab) || 'game';
   const [activeTab, setActiveTab] = useState<ModeTab>(initialTab);
 
+  const stages = useMemo(
+    () => [
+      { id: 'prep', label: t('app.stages.prepLabel'), targetMin: 15, badge: t('app.stages.prepBadge') },
+      { id: 'door', label: t('app.stages.doorLabel'), targetMin: 3, badge: t('app.stages.doorBadge') },
+      { id: 'subway', label: t('app.stages.subwayLabel'), targetMin: 10, badge: t('app.stages.subwayBadge') },
+      { id: 'transfer', label: t('app.stages.transferLabel'), targetMin: 15, badge: t('app.stages.transferBadge') },
+      { id: 'arrive', label: t('app.stages.arriveLabel'), targetMin: 10, badge: t('app.stages.arriveBadge') }
+    ],
+    [t]
+  );
+
   const [completedStages, setCompletedStages] = useState<string[]>([]);
-  const [earnedBadges, setEarnedBadges] = useState<string[]>([]);
 
   const { homeVars, setHomeVars, meetings, addMeeting, toggleMeetingDone } = useAppStore();
-  const [destination, setDestination] = useState('강남역 스파크플러스');
+  const [destination, setDestination] = useState(() => t('app.defaultDestination'));
   const [arrivalTimeStr, setArrivalTimeStr] = useState('17:00');
   const [transitMin, setTransitMin] = useState(30);
   const [isFirstVisit, setIsFirstVisit] = useState(true);
@@ -92,11 +96,15 @@ export function AppDashboardPage() {
     trackEvent('select_content', { content_type: 'app_mode', item_id: tab });
   };
 
-  const handleCompleteStage = (stageId: string, badge: string) => {
+  const handleCompleteStage = (stageId: string) => {
     if (completedStages.includes(stageId)) return;
     setCompletedStages((prev) => [...prev, stageId]);
-    setEarnedBadges((prev) => [...prev, badge]);
   };
+
+  const earnedBadges = useMemo(
+    () => stages.filter((s) => completedStages.includes(s.id)).map((s) => s.badge),
+    [stages, completedStages]
+  );
 
   const departure = useMemo(
     () =>
@@ -145,18 +153,18 @@ export function AppDashboardPage() {
       <Flex justify="space-between" align={{ md: 'flex-end' }} direction={{ base: 'column', md: 'row' }} gap={4} mb={8}>
         <Box>
           <Heading fontSize={{ base: '24px', md: '32px' }} fontWeight="700" letterSpacing="-0.02em">
-            시간 관리 워크스페이스
+            {t('app.title')}
           </Heading>
           <Text fontSize="14px" color="var(--dbl-muted)" mt={1}>
-            상황에 맞는 모드를 선택해 출발과 집중을 관리합니다.
+            {t('app.subtitle')}
           </Text>
         </Box>
 
         <HStack gap={2} wrap="wrap">
           {[
-            { id: 'game' as ModeTab, label: '게임 모드', icon: <Gamepad2 size={15} strokeWidth={1.5} /> },
-            { id: 'taxi' as ModeTab, label: '고스트 택시', icon: <Car size={15} strokeWidth={1.5} /> },
-            { id: 'enterprise' as ModeTab, label: '엔터프라이즈', icon: <Timer size={15} strokeWidth={1.5} /> }
+            { id: 'game' as ModeTab, label: t('app.tabGame'), icon: <Gamepad2 size={15} strokeWidth={1.5} /> },
+            { id: 'taxi' as ModeTab, label: t('app.tabTaxi'), icon: <Car size={15} strokeWidth={1.5} /> },
+            { id: 'enterprise' as ModeTab, label: t('app.tabEnterprise'), icon: <Timer size={15} strokeWidth={1.5} /> }
           ].map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -183,16 +191,15 @@ export function AppDashboardPage() {
         </HStack>
       </Flex>
 
-      {/* 1. GAME MODE */}
       {activeTab === 'game' && (
         <Box p={{ base: 6, md: 8 }} borderRadius="16px" bg="var(--dbl-surface)" border="1px solid var(--dbl-border)">
           <Flex justify="space-between" align="center" wrap="wrap" gap={4} mb={6}>
             <Box>
               <Text fontSize="13px" fontWeight="600" color="var(--dbl-accent)" mb={1}>
-                게임 모드 · 단계별 미션
+                {t('app.gameEyebrow')}
               </Text>
               <Heading fontSize="22px" fontWeight="600">
-                외출부터 도착까지 5단계를 차례로 완료하세요
+                {t('app.gameHeading')}
               </Heading>
             </Box>
             <Button
@@ -200,17 +207,14 @@ export function AppDashboardPage() {
               variant="outline"
               borderRadius="8px"
               borderColor="var(--dbl-border)"
-              onClick={() => {
-                setCompletedStages([]);
-                setEarnedBadges([]);
-              }}
+              onClick={() => setCompletedStages([])}
             >
-              초기화
+              {t('app.reset')}
             </Button>
           </Flex>
 
           <Stack gap={2.5} mb={6}>
-            {INITIAL_STAGES.map((stage) => {
+            {stages.map((stage) => {
               const done = completedStages.includes(stage.id);
               return (
                 <Flex
@@ -228,7 +232,7 @@ export function AppDashboardPage() {
                       {stage.label}
                     </Text>
                     <Text fontSize="13px" color="var(--dbl-muted)" className="tabular-nums">
-                      목표 {stage.targetMin}분 이내 · 보상: {stage.badge}
+                      {t('app.targetMin', { min: stage.targetMin, badge: stage.badge })}
                     </Text>
                   </Box>
                   <Button
@@ -239,9 +243,9 @@ export function AppDashboardPage() {
                     color={done ? 'var(--dbl-muted)' : 'var(--dbl-accent-fg)'}
                     border={done ? '1px solid var(--dbl-border)' : 'none'}
                     fontWeight="500"
-                    onClick={() => handleCompleteStage(stage.id, stage.badge)}
+                    onClick={() => handleCompleteStage(stage.id)}
                   >
-                    {done ? '완료' : '완료하기'}
+                    {done ? t('app.done') : t('app.complete')}
                   </Button>
                 </Flex>
               );
@@ -252,13 +256,13 @@ export function AppDashboardPage() {
             <HStack mb={3} gap={2}>
               <Award size={16} strokeWidth={1.5} color="var(--dbl-secondary)" />
               <Text fontWeight="600" fontSize="14px" className="tabular-nums">
-                획득한 뱃지 ({earnedBadges.length}/{INITIAL_STAGES.length})
+                {t('app.earnedBadges', { count: earnedBadges.length, total: stages.length })}
               </Text>
             </HStack>
             <HStack gap={2} wrap="wrap">
               {earnedBadges.length === 0 ? (
                 <Text fontSize="13px" color="var(--dbl-muted)">
-                  첫 단계를 완료하면 뱃지가 기록됩니다.
+                  {t('app.noBadges')}
                 </Text>
               ) : (
                 earnedBadges.map((b) => (
@@ -281,17 +285,16 @@ export function AppDashboardPage() {
         </Box>
       )}
 
-      {/* 2. GHOST TAXI / LEAVE THE HOUSE MODE */}
       {activeTab === 'taxi' && (
         <SimpleGrid columns={{ base: 1, md: 2 }} gap={6}>
           <Box p={6} borderRadius="16px" bg="var(--dbl-surface)" border="1px solid var(--dbl-border)">
             <Heading fontSize="18px" fontWeight="600" mb={4}>
-              집 환경 변수 및 약속 설정
+              {t('app.taxiConfigTitle')}
             </Heading>
             <Stack gap={4}>
               <Box>
                 <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                  목적지
+                  {t('app.destinationLabel')}
                 </Text>
                 <Input
                   value={destination}
@@ -303,7 +306,7 @@ export function AppDashboardPage() {
               <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
                 <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                    도착 목표 시각
+                    {t('app.arrivalTimeLabel')}
                   </Text>
                   <Input
                     type="time"
@@ -315,7 +318,7 @@ export function AppDashboardPage() {
                 </Box>
                 <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                    이동 시간(분)
+                    {t('app.transitMinLabel')}
                   </Text>
                   <Input
                     type="number"
@@ -330,7 +333,7 @@ export function AppDashboardPage() {
               <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
                 <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                    집에서 역 도보(분)
+                    {t('app.walkMinLabel')}
                   </Text>
                   <Input
                     type="number"
@@ -344,7 +347,7 @@ export function AppDashboardPage() {
                 </Box>
                 <Box>
                   <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                    깜빡 재진입 버퍼(분)
+                    {t('app.reentryMinLabel')}
                   </Text>
                   <Input
                     type="number"
@@ -368,7 +371,7 @@ export function AppDashboardPage() {
                   borderColor="var(--dbl-border)"
                   onClick={() => setHomeVars({ ...homeVars, hasElevator: !homeVars.hasElevator })}
                 >
-                  엘리베이터 대기 (+3분): {homeVars.hasElevator ? '사용' : '미사용'}
+                  {t('app.elevatorLabel')}: {homeVars.hasElevator ? t('app.statusOn') : t('app.statusOff')}
                 </Button>
                 <Button
                   size="sm"
@@ -379,7 +382,7 @@ export function AppDashboardPage() {
                   borderColor="var(--dbl-border)"
                   onClick={() => setIsFirstVisit(!isFirstVisit)}
                 >
-                  초행길 (+12분): {isFirstVisit ? '포함' : '제외'}
+                  {t('app.firstVisitLabel')}: {isFirstVisit ? t('app.statusIncluded') : t('app.statusExcluded')}
                 </Button>
               </HStack>
             </Stack>
@@ -396,13 +399,13 @@ export function AppDashboardPage() {
           >
             <Box>
               <Text fontSize="13px" fontWeight="600" color="var(--dbl-accent)">
-                권장 현관문 출발 시각
+                {t('app.leaveTitle')}
               </Text>
               <Heading fontSize={{ base: '32px', sm: '42px' }} fontWeight="700" my={2} letterSpacing="-0.02em" className="tabular-nums">
-                {departure.leaveTimeStr} 출발
+                {t('app.leaveSuffix', { time: departure.leaveTimeStr })}
               </Heading>
               <Text fontSize="14px" color="var(--dbl-muted)" mb={6} className="tabular-nums">
-                총 여유 버퍼 {departure.totalBufferMin}분 반영 ({destination})
+                {t('app.bufferSummary', { min: departure.totalBufferMin, dest: destination })}
               </Text>
 
               {taxiActive && (
@@ -421,9 +424,7 @@ export function AppDashboardPage() {
                       <BellRing size={16} strokeWidth={1.5} color="var(--dbl-accent)" />
                     )}
                     <Text fontWeight="600" fontSize="14px">
-                      {taxiSecondsLeft === 0
-                        ? '가상 택시 호출 알림: 지금 출발하세요'
-                        : '가상 택시가 집 앞에 도착해 대기 중입니다'}
+                      {taxiSecondsLeft === 0 ? t('app.taxiAlertCall') : t('app.taxiAlertReady')}
                     </Text>
                   </HStack>
                   <Text fontSize="28px" fontWeight="700" fontFamily="mono" className="tabular-nums">
@@ -447,7 +448,7 @@ export function AppDashboardPage() {
                   setDoorVerified(false);
                 }}
               >
-                가상 택시 출발 타이머 시작 (10초 데모)
+                {t('app.startTaxiDemo')}
               </Button>
               <Button
                 h="42px"
@@ -460,22 +461,21 @@ export function AppDashboardPage() {
                 }}
               >
                 <DoorOpen size={16} strokeWidth={1.5} style={{ marginRight: '8px' }} />
-                {doorVerified ? '현관문 출발 인증 완료 (친구에게 전송됨)' : '현관문 나서기 인증 및 친구 전송'}
+                {doorVerified ? t('app.doorVerifyDone') : t('app.doorVerifyBtn')}
               </Button>
             </Stack>
           </Box>
         </SimpleGrid>
       )}
 
-      {/* 3. ENTERPRISE TIME FOCUS MODE */}
       {activeTab === 'enterprise' && (
         <SimpleGrid columns={{ base: 1, md: 2 }} gap={6}>
           <Box p={6} borderRadius="16px" bg="var(--dbl-surface)" border="1px solid var(--dbl-border)">
             <Text fontSize="13px" fontWeight="600" color="var(--dbl-accent)" mb={2}>
-              다음 회의 카운트다운
+              {t('app.entCountdownLabel')}
             </Text>
             <Text fontSize="14px" color="var(--dbl-secondary)">
-              {nearestMeeting?.title || '등록된 회의 없음'}
+              {nearestMeeting?.title || t('app.noMeeting')}
             </Text>
             <Heading fontSize={{ base: '36px', sm: '48px', md: '56px' }} fontWeight="700" fontFamily="mono" my={3} className="tabular-nums">
               {countdownFormatted}
@@ -484,7 +484,7 @@ export function AppDashboardPage() {
             {nearestMeeting && (
               <Box p={5} borderRadius="12px" bg="var(--dbl-surface-2)" border="1px solid var(--dbl-border)">
                 <Text fontSize="12px" fontWeight="600" color="var(--dbl-muted)" mb={1}>
-                  회의 전까지 끝낼 단 하나의 작업
+                  {t('app.oneThingLabel')}
                 </Text>
                 <Flex justify="space-between" align="center" gap={3}>
                   <Text
@@ -496,7 +496,6 @@ export function AppDashboardPage() {
                   </Text>
                   <Button
                     size="sm"
-                    flexShrink={0}
                     borderRadius="8px"
                     bg={nearestMeeting.completed ? 'var(--dbl-accent)' : 'var(--dbl-surface)'}
                     color={nearestMeeting.completed ? 'var(--dbl-accent-fg)' : 'var(--dbl-secondary)'}
@@ -512,24 +511,24 @@ export function AppDashboardPage() {
 
           <Box p={6} borderRadius="16px" bg="var(--dbl-surface)" border="1px solid var(--dbl-border)">
             <Heading fontSize="18px" fontWeight="600" mb={4}>
-              새 회의 및 One-Thing 등록
+              {t('app.addMeetingTitle')}
             </Heading>
             <Stack gap={4}>
               <Box>
                 <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                  회의 제목
+                  {t('app.meetingTitleLabel')}
                 </Text>
                 <Input
                   value={newMeetingTitle}
                   onChange={(e) => setNewMeetingTitle(e.target.value)}
-                  placeholder="예: 3시 팀 주간 미팅"
+                  placeholder={t('app.meetingTitlePlaceholder')}
                   borderRadius="10px"
                   borderColor="var(--dbl-border)"
                 />
               </Box>
               <Box>
                 <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                  회의까지 남은 시간 (분)
+                  {t('app.minutesLeftLabel')}
                 </Text>
                 <Input
                   type="number"
@@ -541,12 +540,12 @@ export function AppDashboardPage() {
               </Box>
               <Box>
                 <Text fontSize="13px" color="var(--dbl-secondary)" mb={1}>
-                  그때까지 끝낼 딱 한 가지 할 일
+                  {t('app.oneThingInputLabel')}
                 </Text>
                 <Input
                   value={newOneThing}
                   onChange={(e) => setNewOneThing(e.target.value)}
-                  placeholder="예: 디자인 시안 최종 코멘트 남기기"
+                  placeholder={t('app.oneThingPlaceholder')}
                   borderRadius="10px"
                   borderColor="var(--dbl-border)"
                 />
@@ -559,7 +558,7 @@ export function AppDashboardPage() {
                 fontWeight="500"
                 onClick={handleAddMeeting}
               >
-                회의 타이머 등록하기
+                {t('app.addMeetingBtn')}
               </Button>
             </Stack>
           </Box>

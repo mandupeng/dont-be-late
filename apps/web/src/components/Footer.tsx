@@ -1,13 +1,16 @@
 import { Box, Container, Flex, HStack, Text } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 
 export function Footer() {
+  const { t } = useTranslation();
+
   return (
     <Box
       as="footer"
       className="no-print"
       borderTop="1px solid"
-      borderColor="rgba(128,128,128,0.16)"
+      borderColor="var(--dbl-border)"
       py={10}
       mt={20}
     >
@@ -23,24 +26,24 @@ export function Footer() {
               Don&apos;t Be Late Inc.
             </Text>
             <Text fontSize="xs" color="var(--dbl-muted)" mt={1}>
-              Built for ADHD minds, caring friends, and high-focus teams.
+              {t('footer.tagline')}
             </Text>
           </Box>
-          <HStack gap={6} fontSize="xs" color="var(--dbl-muted)">
+          <HStack gap={5} wrap="wrap" fontSize="xs" color="var(--dbl-muted)">
             <RouterLink to="/pricing" style={{ color: 'inherit', textDecoration: 'none' }}>
-              Pricing &amp; Gift Pass
+              {t('footer.pricing')}
             </RouterLink>
             <RouterLink to="/enterprise" style={{ color: 'inherit', textDecoration: 'none' }}>
-              Enterprise
+              {t('footer.enterprise')}
             </RouterLink>
             <RouterLink to="/app" style={{ color: 'inherit', textDecoration: 'none' }}>
-              Web App MVP
+              {t('footer.app')}
             </RouterLink>
             <RouterLink to="/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>
-              개인정보 처리방침
+              {t('footer.privacy')}
             </RouterLink>
             <RouterLink to="/terms" style={{ color: 'inherit', textDecoration: 'none' }}>
-              이용약관
+              {t('footer.terms')}
             </RouterLink>
           </HStack>
         </Flex>

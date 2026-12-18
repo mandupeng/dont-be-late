@@ -18,7 +18,7 @@ import { apiRequest, formatPrice } from '../../lib/api';
 import { useAppStore } from '../../stores/useAppStore';
 
 export function EnterprisePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { currency, token, user, setAuth, lastReceiptId, setLastReceiptId } = useAppStore();
   const [companyName, setCompanyName] = useState('Google Korea LLC');
   const [receiptData, setReceiptData] = useState<{
@@ -37,7 +37,7 @@ export function EnterprisePage() {
       if (!activeToken) {
         const auth = await apiRequest<{ token: string; user: any }>('/auth/google', {
           method: 'POST',
-          body: JSON.stringify({ email: 'employee@company.com', name: '김태희' })
+          body: JSON.stringify({ email: 'employee@company.com', name: t('auth.defaultName') })
         });
         setAuth(auth.token, auth.user);
         activeToken = auth.token;
@@ -64,7 +64,7 @@ export function EnterprisePage() {
       setReceiptData({
         id: demoId,
         company_name: companyName,
-        employeeName: user?.name || '김태희',
+        employeeName: user?.name || t('auth.defaultName'),
         employeeEmail: user?.email || 'employee@company.com',
         amount: currency === 'KRW' ? 19000 : currency === 'JPY' ? 2200 : 1499,
         currency,
@@ -78,7 +78,7 @@ export function EnterprisePage() {
     <Container maxW="1040px" py={{ base: 10, md: 16 }} px={{ base: 4, md: 8 }}>
       <Stack gap={4} mb={12} className="no-print">
         <Text fontSize="13px" fontWeight="600" color="var(--dbl-accent)">
-          Enterprise · 팀 및 기업용
+          {t('enterprise.eyebrow')}
         </Text>
         <Heading
           fontSize={{ base: '30px', md: '44px' }}
@@ -187,7 +187,7 @@ export function EnterprisePage() {
           )}
         </Flex>
         <Text fontSize="12px" color="var(--dbl-muted)" mt={3}>
-          시트당 매월 자동 갱신되며, 결제일 전까지 언제든 해지할 수 있습니다. 결제 시 이용약관 및 환불 정책에 동의하게 됩니다.
+          {t('enterprise.autoRenewNote')}
         </Text>
       </Box>
 
@@ -196,21 +196,21 @@ export function EnterprisePage() {
           <Flex justify="space-between" align="flex-start" borderBottom="1px solid #e4e4ea" pb={4} mb={6}>
             <Box>
               <Heading fontSize="20px" fontWeight="700">
-                이용 확인서 및 결제 영수증
+                {t('enterprise.receiptTitle')}
               </Heading>
               <Text fontSize="13px" color="#6e6e78" mt={1}>
-                Don&apos;t Be Late Inc. — 업무 능률 및 시간 관리 소프트웨어
+                {t('enterprise.receiptSubtitle')}
               </Text>
             </Box>
             <Text fontSize="12px" fontWeight="600" px={2.5} py={1} borderRadius="6px" bg="#f1f1f4">
-              결제 완료
+              {t('enterprise.receiptPaid')}
             </Text>
           </Flex>
 
           <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4} fontSize="14px" mb={6}>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
-                영수증 번호
+                {t('enterprise.receiptId')}
               </Text>
               <Text fontWeight="600" className="tabular-nums">
                 {receiptData?.id || lastReceiptId}
@@ -218,21 +218,21 @@ export function EnterprisePage() {
             </Box>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
-                발행 일자
+                {t('enterprise.receiptDate')}
               </Text>
               <Text fontWeight="600" className="tabular-nums">
-                {new Date(receiptData?.created_at || Date.now()).toLocaleDateString('ko-KR')}
+                {new Intl.DateTimeFormat(i18n.language).format(new Date(receiptData?.created_at || Date.now()))}
               </Text>
             </Box>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
-                소속 기업
+                {t('enterprise.receiptCompany')}
               </Text>
               <Text fontWeight="600">{receiptData?.company_name || companyName}</Text>
             </Box>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
-                사용자
+                {t('enterprise.receiptEmployee')}
               </Text>
               <Text fontWeight="600">
                 {receiptData?.employeeName} ({receiptData?.employeeEmail})
@@ -240,7 +240,7 @@ export function EnterprisePage() {
             </Box>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
-                결제 금액
+                {t('enterprise.receiptAmount')}
               </Text>
               <Text fontWeight="700" fontSize="18px" className="tabular-nums">
                 {formatPrice(receiptData?.amount || 19000, (receiptData?.currency as any) || currency)}
@@ -248,14 +248,14 @@ export function EnterprisePage() {
             </Box>
             <Box>
               <Text color="#6e6e78" fontSize="12px">
-                용도
+                {t('enterprise.receiptPurposeLabel')}
               </Text>
-              <Text fontWeight="500">임직원 시간 관리 및 집중력 향상 소프트웨어 구독</Text>
+              <Text fontWeight="500">{t('enterprise.receiptPurposeVal')}</Text>
             </Box>
           </SimpleGrid>
 
           <Text fontSize="12px" color="#6e6e78" borderTop="1px solid #e4e4ea" pt={4}>
-            본 문서는 기업의 임직원 생산성·복지 비용 증빙을 위해 Don&apos;t Be Late 시스템에서 발급되었습니다.
+            {t('enterprise.receiptFooter')}
           </Text>
         </Box>
       )}

@@ -43,8 +43,8 @@ export function PricingPage() {
   const { currency, setCurrency, token, user, setAuth } = useAppStore();
   const [statusMsg, setStatusMsg] = useState('');
   const [giftPlanId, setGiftPlanId] = useState('personal_1m');
-  const [senderName, setSenderName] = useState('시간 지킴이');
-  const [giftMessage, setGiftMessage] = useState('생일 축하해. 이제 늦지 말자');
+  const [senderName, setSenderName] = useState('');
+  const [giftMessage, setGiftMessage] = useState('');
   const [generatedCode, setGeneratedCode] = useState('');
   const [redeemInput, setRedeemInput] = useState('');
 
@@ -54,7 +54,7 @@ export function PricingPage() {
       if (!token) {
         const auth = await apiRequest<{ token: string; user: any }>('/auth/google', {
           method: 'POST',
-          body: JSON.stringify({ email: 'adhd.hero@gmail.com', name: '김태희' })
+          body: JSON.stringify({ email: 'adhd.hero@gmail.com', name: t('auth.defaultName') })
         });
         setAuth(auth.token, auth.user);
       }
@@ -67,20 +67,22 @@ export function PricingPage() {
         },
         activeToken
       );
-      setStatusMsg(`결제가 완료되었습니다 (${planId} · ${formatPrice(res.amount, currency)}).`);
+      setStatusMsg(t('pricing.paidMsg', { planId, price: formatPrice(res.amount, currency) }));
       trackEvent('purchase', { currency, value: res.amount, items: [{ item_id: planId, item_category: 'personal' }] });
     } catch {
-      setStatusMsg(`데모 결제가 완료되었습니다 (${planId} 활성화).`);
+      setStatusMsg(t('pricing.demoPaidMsg', { planId }));
       trackEvent('purchase', { currency, value: 0, items: [{ item_id: planId, item_category: 'personal' }] });
       if (user) setAuth(token || 'demo', { ...user, plan: planId });
     }
   };
 
   const handleGenerateGift = async () => {
+    const resolvedSender = senderName.trim() || t('pricing.giftDefaultSender');
+    const resolvedMsg = giftMessage.trim() || t('pricing.giftDefaultMsg');
     try {
       const res = await apiRequest<{ code: string }>('/gifts/create', {
         method: 'POST',
-        body: JSON.stringify({ planId: giftPlanId, senderName, message: giftMessage })
+        body: JSON.stringify({ planId: giftPlanId, senderName: resolvedSender, message: resolvedMsg })
       });
       setGeneratedCode(res.code);
       setRedeemInput(res.code);
@@ -105,10 +107,10 @@ export function PricingPage() {
         },
         activeToken
       );
-      setStatusMsg(`선물 쿠폰이 적용되었습니다 (${res.durationMonths}개월 이용권).`);
+      setStatusMsg(t('pricing.redeemMsg', { months: res.durationMonths }));
       trackEvent('redeem_gift', { duration_months: res.durationMonths });
     } catch {
-      setStatusMsg(`선물 쿠폰(${redeemInput.trim()})이 적용되었습니다.`);
+      setStatusMsg(t('pricing.redeemDemoMsg', { code: redeemInput.trim() }));
       trackEvent('redeem_gift', { code: redeemInput.trim() });
     }
   };
@@ -160,7 +162,6 @@ export function PricingPage() {
         </Box>
       )}
 
-      {/* Personal Plans */}
       <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={12}>
         {PERSONAL_PLANS.map((plan) => {
           const title =
@@ -187,7 +188,7 @@ export function PricingPage() {
                   </Text>
                   {plan.popular && (
                     <Text fontSize="12px" fontWeight="600" color="var(--dbl-accent)">
-                      추천
+                      {t('pricing.recommended')}
                     </Text>
                   )}
                 </Flex>
@@ -199,47 +200,51 @@ export function PricingPage() {
                 <Stack gap={2.5} mb={8} fontSize="14px" color="var(--dbl-secondary)">
                   <HStack gap={2.5}>
                     <Check size={16} strokeWidth={1.5} color="var(--dbl-muted)" />
-                    <Text>게임 모드 (단계별 스테이지)</Text>
+                    <Text>{t('pricing.featureGame')}</Text>
                   </HStack>
                   <HStack gap={2.5}>
                     <Check size={16} strokeWidth={1.5} color="var(--dbl-muted)" />
-                    <Text>고스트 택시 외출 시뮬레이션</Text>
+                    <Text>{t('pricing.featureTaxi')}</Text>
                   </HStack>
                   <HStack gap={2.5}>
                     <Check size={16} strokeWidth={1.5} color="var(--dbl-muted)" />
-                    <Text>다국어(KO/EN/JA) 동기화</Text>
+                    <Text>{t('pricing.featureI18n')}</Text>
                   </HStack>
                 </Stack>
               </Box>
 
-              <Button
-                w="full"
-                h="42px"
-                borderRadius="10px"
-                bg={plan.popular ? 'var(--dbl-accent)' : 'var(--dbl-surface-2)'}
-                color={plan.popular ? 'var(--dbl-accent-fg)' : 'var(--dbl-text)'}
-                _hover={{ opacity: 0.92 }}
-                fontWeight="500"
-                onClick={() => handleSubscribe(plan.id)}
-              >
-                {t('pricing.subscribe')}
-              </Button>
-              <Text fontSize="11px" color="var(--dbl-muted)" mt={2.5} lineHeight="1.5">
-                {plan.months}개월마다 {formatPrice(plan.prices[currency], currency)} 자동 갱신되며, 계정 설정에서 언제든 해지할 수 있습니다.
-              </Text>
+              <Box>
+                <Button
+                  w="full"
+                  h="42px"
+                  borderRadius="10px"
+                  bg={plan.popular ? 'var(--dbl-accent)' : 'var(--dbl-surface-2)'}
+                  color={plan.popular ? 'var(--dbl-accent-fg)' : 'var(--dbl-text)'}
+                  _hover={{ opacity: 0.92 }}
+                  fontWeight="500"
+                  onClick={() => handleSubscribe(plan.id)}
+                >
+                  {t('pricing.subscribe')}
+                </Button>
+                <Text fontSize="11px" color="var(--dbl-muted)" mt={2.5} lineHeight="1.5">
+                  {t('pricing.autoRenewNote', {
+                    months: plan.months,
+                    price: formatPrice(plan.prices[currency], currency)
+                  })}
+                </Text>
+              </Box>
             </Box>
           );
         })}
       </SimpleGrid>
 
-      {/* Friend Gift Pass */}
       <Box p={{ base: 6, md: 8 }} borderRadius="16px" bg="var(--dbl-surface)" border="1px solid var(--dbl-border)">
         <SimpleGrid columns={{ base: 1, md: 2 }} gap={8}>
           <Stack gap={4}>
             <HStack gap={2} color="var(--dbl-secondary)">
               <Gift size={18} strokeWidth={1.5} />
               <Text fontWeight="600" fontSize="14px">
-                친구 쿠폰 선물하기
+                {t('pricing.giftTag')}
               </Text>
             </HStack>
             <Heading fontSize="22px" fontWeight="600">
@@ -261,7 +266,8 @@ export function PricingPage() {
                   borderColor="var(--dbl-border)"
                   onClick={() => setGiftPlanId(p.id)}
                 >
-                  {p.months}개월
+                  {p.months}
+                  {t('pricing.giftMonthsSuffix')}
                 </Button>
               ))}
             </HStack>
@@ -295,7 +301,7 @@ export function PricingPage() {
             {generatedCode && (
               <Box p={4} borderRadius="10px" bg="var(--dbl-surface-2)" border="1px solid var(--dbl-border)">
                 <Text fontSize="12px" color="var(--dbl-muted)">
-                  발급된 선물 코드
+                  {t('pricing.giftCodeLabel')}
                 </Text>
                 <Text fontSize="18px" fontWeight="600" fontFamily="mono" mt={1} wordBreak="break-all" className="tabular-nums">
                   {generatedCode}
@@ -309,7 +315,7 @@ export function PricingPage() {
               {t('pricing.redeemTitle')}
             </Heading>
             <Text fontSize="14px" color="var(--dbl-muted)">
-              받은 선물 코드를 입력해 이용권을 바로 활성화하세요.
+              {t('pricing.redeemDesc')}
             </Text>
             <Input
               value={redeemInput}

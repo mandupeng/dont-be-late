@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Box, Button, Flex, Heading, HStack, Input, Stack, Text } from '@chakra-ui/react';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics';
 import { apiRequest, type UserProfile } from '../lib/api';
@@ -12,10 +13,11 @@ interface AuthDialogProps {
 }
 
 export function AuthDialog({ open, onClose }: AuthDialogProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const setAuth = useAppStore((s) => s.setAuth);
   const [email, setEmail] = useState('adhd.hero@gmail.com');
-  const [name, setName] = useState('김태희');
+  const [name, setName] = useState(t('auth.defaultName'));
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [privacyConfirmed, setPrivacyConfirmed] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
@@ -86,25 +88,25 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
       <Box p={6}>
         <Flex justify="space-between" align="center" mb={3}>
           <Heading id="auth-dialog-title" fontSize="18px" fontWeight="600">
-            Google 계정으로 로그인
+            {t('auth.title')}
           </Heading>
-          <Button size="xs" variant="ghost" onClick={onClose} aria-label="Close dialog" borderRadius="8px">
+          <Button size="xs" variant="ghost" onClick={onClose} aria-label={t('auth.closeLabel')} borderRadius="8px">
             <X size={16} strokeWidth={1.5} />
           </Button>
         </Flex>
         <Text fontSize="14px" color="var(--dbl-muted)" mb={5}>
-          구독 정보, 집 환경 변수, 회의 타이머가 계정에 동기화됩니다.
+          {t('auth.subtitle')}
         </Text>
 
         <Stack gap={3} mb={4}>
           <Box>
             <Text fontSize="13px" fontWeight="500" mb={1} color="var(--dbl-secondary)">
-              이메일
+              {t('auth.emailLabel')}
             </Text>
             <Input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@gmail.com"
+              placeholder={t('auth.emailPlaceholder')}
               size="md"
               borderRadius="10px"
               borderColor="var(--dbl-border)"
@@ -112,12 +114,12 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
           </Box>
           <Box>
             <Text fontSize="13px" fontWeight="500" mb={1} color="var(--dbl-secondary)">
-              이름
+              {t('auth.nameLabel')}
             </Text>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="이름 입력"
+              placeholder={t('auth.namePlaceholder')}
               size="md"
               borderRadius="10px"
               borderColor="var(--dbl-border)"
@@ -125,7 +127,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
           </Box>
         </Stack>
 
-        {/* VibeLegal #1 (Age Gate) & #7 (Separated Required/Optional Consent) */}
         <Stack gap={2} mb={5} fontSize="12px" color="var(--dbl-secondary)">
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
             <input
@@ -133,7 +134,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               checked={ageConfirmed}
               onChange={(e) => setAgeConfirmed(e.target.checked)}
             />
-            <span>[필수] 만 14세 이상(미국 기준 만 13세 이상)입니다.</span>
+            <span>{t('auth.ageCheck')}</span>
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
             <input
@@ -142,15 +143,15 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               onChange={(e) => setPrivacyConfirmed(e.target.checked)}
             />
             <span>
-              [필수]{' '}
+              {t('auth.termsPrefix')}{' '}
               <RouterLink to="/privacy" onClick={onClose} style={{ color: 'var(--dbl-accent)', textDecoration: 'underline' }}>
-                개인정보 처리방침
+                {t('auth.privacyLink')}
               </RouterLink>{' '}
-              및{' '}
+              {t('auth.termsAnd')}{' '}
               <RouterLink to="/terms" onClick={onClose} style={{ color: 'var(--dbl-accent)', textDecoration: 'underline' }}>
-                이용약관
+                {t('auth.termsLink')}
               </RouterLink>
-              에 동의합니다.
+              {t('auth.termsSuffix')}
             </span>
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
@@ -159,7 +160,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               checked={marketingOptIn}
               onChange={(e) => setMarketingOptIn(e.target.checked)}
             />
-            <span>[선택] 출시 소식 및 이벤트 안내 수신에 동의합니다.</span>
+            <span>{t('auth.marketingCheck')}</span>
           </label>
         </Stack>
 
@@ -176,7 +177,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
             disabled={!ageConfirmed || !privacyConfirmed}
             onClick={handleGoogleLogin}
           >
-            Continue with Google
+            {t('auth.submit')}
           </Button>
         </HStack>
       </Box>

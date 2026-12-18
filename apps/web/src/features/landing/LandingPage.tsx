@@ -21,7 +21,6 @@ export function LandingPage() {
 
   return (
     <Box>
-      {/* Split Asymmetric Hero with Real Product Preview */}
       <Container maxW="1120px" pt={{ base: 12, md: 20 }} pb={{ base: 14, md: 24 }} px={{ base: 4, md: 8 }}>
         <SimpleGrid columns={{ base: 1, lg: 12 }} gap={{ base: 10, lg: 12 }} alignItems="center">
           <MotionBox
@@ -89,7 +88,6 @@ export function LandingPage() {
             </Flex>
           </MotionBox>
 
-          {/* Real Product Moment — Live Departure & Focus Window */}
           <Box
             gridColumn={{ lg: 'span 6' }}
             minW={0}
@@ -110,18 +108,18 @@ export function LandingPage() {
               <HStack gap={2}>
                 <Box w="8px" h="8px" borderRadius="full" bg="var(--dbl-accent)" />
                 <Text fontSize="13px" fontWeight="600" color="var(--dbl-secondary)">
-                  오늘의 출발 설계 · 강남역 17:00 도착
+                  {t('hero.previewHeader')}
                 </Text>
               </HStack>
               <Text fontSize="12px" color="var(--dbl-muted)" className="tabular-nums">
-                총 버퍼 58분
+                {t('hero.previewTotalBuffer')}
               </Text>
             </Flex>
 
             <Flex justify="space-between" align="baseline" wrap="wrap" gap={4} mb={6}>
               <Box>
                 <Text fontSize="13px" color="var(--dbl-muted)" mb={1}>
-                  현관문 출발 시각
+                  {t('hero.previewLeaveTitle')}
                 </Text>
                 <Text fontSize={{ base: '32px', sm: '40px' }} fontWeight="700" letterSpacing="-0.02em" className="tabular-nums">
                   16:02
@@ -129,7 +127,7 @@ export function LandingPage() {
               </Box>
               <Box textAlign={{ base: 'left', sm: 'right' }}>
                 <Text fontSize="13px" color="var(--dbl-muted)" mb={1}>
-                  다음 회의까지
+                  {t('hero.previewNextMeeting')}
                 </Text>
                 <Text fontSize={{ base: '20px', sm: '24px' }} fontWeight="600" color="var(--dbl-accent)" className="tabular-nums">
                   01:30:00
@@ -139,23 +137,22 @@ export function LandingPage() {
 
             <Stack gap={2} p={4} borderRadius="12px" bg="var(--dbl-surface-2)" fontSize="13px">
               <Flex justify="space-between">
-                <Text color="var(--dbl-secondary)">대중교통 이동</Text>
-                <Text fontWeight="500" className="tabular-nums">30분</Text>
+                <Text color="var(--dbl-secondary)">{t('hero.previewTransit')}</Text>
+                <Text fontWeight="500" className="tabular-nums">{t('hero.previewTransitVal')}</Text>
               </Flex>
               <Flex justify="space-between">
-                <Text color="var(--dbl-secondary)">집에서 역 도보 + 엘리베이터</Text>
-                <Text fontWeight="500" className="tabular-nums">11분</Text>
+                <Text color="var(--dbl-secondary)">{t('hero.previewWalkElevator')}</Text>
+                <Text fontWeight="500" className="tabular-nums">{t('hero.previewWalkElevatorVal')}</Text>
               </Flex>
               <Flex justify="space-between">
-                <Text color="var(--dbl-secondary)">깜빡 재진입 + 초행길 버퍼</Text>
-                <Text fontWeight="500" className="tabular-nums">17분</Text>
+                <Text color="var(--dbl-secondary)">{t('hero.previewReentryFirst')}</Text>
+                <Text fontWeight="500" className="tabular-nums">{t('hero.previewReentryFirstVal')}</Text>
               </Flex>
             </Stack>
           </Box>
         </SimpleGrid>
       </Container>
 
-      {/* Hooks Section */}
       <Box py={{ base: 14, md: 20 }} borderTop="1px solid var(--dbl-border)">
         <Container maxW="1120px" px={{ base: 4, md: 8 }}>
           <Stack mb={10} className="scroll-reveal">
@@ -196,7 +193,6 @@ export function LandingPage() {
         </Container>
       </Box>
 
-      {/* 3 Modes Showcase */}
       <Box py={{ base: 14, md: 20 }} borderTop="1px solid var(--dbl-border)">
         <Container maxW="1120px" px={{ base: 4, md: 8 }}>
           <Heading
@@ -216,21 +212,21 @@ export function LandingPage() {
                 title: t('modesPreview.gameTitle'),
                 desc: t('modesPreview.gameDesc'),
                 to: '/app?mode=game',
-                cta: '게임 모드 열기'
+                cta: t('modesPreview.gameCta')
               },
               {
                 icon: <Car size={18} strokeWidth={1.5} />,
                 title: t('modesPreview.taxiTitle'),
                 desc: t('modesPreview.taxiDesc'),
                 to: '/app?mode=taxi',
-                cta: '고스트 택시 열기'
+                cta: t('modesPreview.taxiCta')
               },
               {
                 icon: <Timer size={18} strokeWidth={1.5} />,
                 title: t('modesPreview.entTitle'),
                 desc: t('modesPreview.entDesc'),
                 to: '/app?mode=enterprise',
-                cta: 'Time Focus 열기'
+                cta: t('modesPreview.entCta')
               }
             ].map((item, idx) => (
               <Box
