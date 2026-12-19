@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import Stripe from 'stripe';
 import { OAuth2Client } from 'google-auth-library';
-import { db } from './db.js';
+import { store } from './db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dont-be-late-dev-secret-2026';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
@@ -155,15 +155,26 @@ export function createApp(deps: AppDependencies = {}) {
         if (meta.giftType === 'friend_coupon') {
           const plan = PLANS.find((p) => p.id === planId);
           const code = `DBL-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-          db.prepare(
-            'INSERT OR IGNORE INTO gifts (code, plan_id, duration_months, sender_name, message) VALUES (?, ?, ?, ?, ?)'
-          ).run(code, planId, plan?.durationMonths || 1, meta.senderName || 'Friend', meta.giftMessage || '');
+          store.upsertGift({
+            code,
+            plan_id: planId,
+            duration_months: plan?.durationMonths || 1,
+            sender_name: meta.senderName || 'Friend',
+            recipient_email: null,
+            message: meta.giftMessage || ''
+          });
         } else {
-          db.prepare(
-            'INSERT OR REPLACE INTO payments (id, user_id, plan_id, currency, amount, company_name, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
-          ).run(session.id, userId, planId, currency, amount, meta.companyName || null, 'paid');
+          store.upsertPayment({
+            id: session.id,
+            user_id: userId,
+            plan_id: planId,
+            currency,
+            amount,
+            company_name: meta.companyName || null,
+            status: 'paid'
+          });
           if (userId !== 'guest') {
-            db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(planId, userId);
+            store.updateUserPlan(userId, planId);
           }
         }
       }
@@ -195,27 +206,17 @@ export function createApp(deps: AppDependencies = {}) {
 
     try {
       const profile = await verifyGoogleToken(idToken);
-      let user = db.prepare('SELECT * FROM users WHERE email = ?').get(profile.email) as
-        | { id: string; email: string; name: string; avatar_url: string; plan: string }
-        | undefined;
+      let user = store.findUserByEmail(profile.email);
 
       if (!user) {
         const id = `usr_${crypto.randomUUID().slice(0, 8)}`;
-        db.prepare('INSERT INTO users (id, email, name, avatar_url, plan) VALUES (?, ?, ?, ?, ?)').run(
-          id,
-          profile.email,
-          profile.name,
-          profile.picture || '',
-          'free'
-        );
-        db.prepare('INSERT OR IGNORE INTO home_vars (user_id) VALUES (?)').run(id);
-        user = {
+        user = store.createUser({
           id,
           email: profile.email,
           name: profile.name,
           avatar_url: profile.picture || '',
           plan: 'free'
-        };
+        });
       }
 
       const token = jwt.sign(
@@ -232,7 +233,7 @@ export function createApp(deps: AppDependencies = {}) {
 
   app.get('/api/auth/me', authenticate, (req, res) => {
     const authUser = (req as express.Request & { user: AuthPayload }).user;
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(authUser.userId);
+    const user = store.findUserById(authUser.userId);
     if (!user) {
       res.status(404).json({ error: 'User not found' });
       return;
@@ -374,9 +375,7 @@ export function createApp(deps: AppDependencies = {}) {
   app.post('/api/gifts/redeem', authenticate, (req, res) => {
     const authUser = (req as express.Request & { user: AuthPayload }).user;
     const { code } = req.body as { code: string };
-    const gift = db.prepare('SELECT * FROM gifts WHERE code = ?').get(code) as
-      | { code: string; plan_id: string; duration_months: number; redeemed_by: string | null }
-      | undefined;
+    const gift = store.findGift(code);
 
     if (!gift) {
       res.status(404).json({ error: 'Gift code not found' });
@@ -387,18 +386,14 @@ export function createApp(deps: AppDependencies = {}) {
       return;
     }
 
-    db.prepare("UPDATE gifts SET redeemed_by = ?, redeemed_at = datetime('now') WHERE code = ?").run(
-      authUser.userId,
-      code
-    );
-    db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(gift.plan_id, authUser.userId);
+    store.redeemGift(code, authUser.userId);
 
     res.json({ redeemed: true, planId: gift.plan_id, durationMonths: gift.duration_months });
   });
 
   app.get('/api/profile/home-vars', authenticate, (req, res) => {
     const authUser = (req as express.Request & { user: AuthPayload }).user;
-    const vars = db.prepare('SELECT * FROM home_vars WHERE user_id = ?').get(authUser.userId);
+    const vars = store.getHomeVars(authUser.userId);
     res.json({ homeVars: vars });
   });
 
@@ -410,25 +405,19 @@ export function createApp(deps: AppDependencies = {}) {
       reentryBufferMin: number;
     };
 
-    db.prepare(
-      `INSERT INTO home_vars (user_id, has_elevator, walk_to_station_min, reentry_buffer_min, updated_at)
-       VALUES (?, ?, ?, ?, datetime('now'))
-       ON CONFLICT(user_id) DO UPDATE SET
-         has_elevator = excluded.has_elevator,
-         walk_to_station_min = excluded.walk_to_station_min,
-         reentry_buffer_min = excluded.reentry_buffer_min,
-         updated_at = datetime('now')`
-    ).run(authUser.userId, hasElevator ? 1 : 0, walkToStationMin, reentryBufferMin);
+    store.upsertHomeVars({
+      user_id: authUser.userId,
+      has_elevator: hasElevator ? 1 : 0,
+      walk_to_station_min: walkToStationMin,
+      reentry_buffer_min: reentryBufferMin
+    });
 
     res.json({ ok: true });
   });
 
   app.get('/api/schedules', authenticate, (req, res) => {
     const authUser = (req as express.Request & { user: AuthPayload }).user;
-    const rows = db
-      .prepare('SELECT * FROM schedules WHERE user_id = ? ORDER BY created_at DESC')
-      .all(authUser.userId);
-    res.json({ schedules: rows });
+    res.json({ schedules: store.listSchedules(authUser.userId) });
   });
 
   app.post('/api/schedules', authenticate, (req, res) => {
@@ -449,9 +438,11 @@ export function createApp(deps: AppDependencies = {}) {
       mode?: string;
     };
 
-    const homeVars = (db.prepare('SELECT * FROM home_vars WHERE user_id = ?').get(authUser.userId) as
-      | { has_elevator: number; walk_to_station_min: number; reentry_buffer_min: number }
-      | undefined) || { has_elevator: 1, walk_to_station_min: 8, reentry_buffer_min: 5 };
+    const homeVars = store.getHomeVars(authUser.userId) || {
+      has_elevator: 1,
+      walk_to_station_min: 8,
+      reentry_buffer_min: 5
+    };
 
     const { leaveTimeIso, totalBufferMin } = calculateRecommendedLeaveTime({
       arrivalTimeIso: arrivalTime,
@@ -463,10 +454,17 @@ export function createApp(deps: AppDependencies = {}) {
     });
 
     const id = `sch_${crypto.randomUUID().slice(0, 8)}`;
-    db.prepare(
-      `INSERT INTO schedules (id, user_id, title, destination, arrival_time, transit_min, is_first_visit, recommended_leave_time, mode)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(id, authUser.userId, title, destination, arrivalTime, transitMin, isFirstVisit ? 1 : 0, leaveTimeIso, mode);
+    store.createSchedule({
+      id,
+      user_id: authUser.userId,
+      title,
+      destination,
+      arrival_time: arrivalTime,
+      transit_min: transitMin,
+      is_first_visit: isFirstVisit ? 1 : 0,
+      recommended_leave_time: leaveTimeIso,
+      mode
+    });
 
     res.status(201).json({
       id,
@@ -481,10 +479,7 @@ export function createApp(deps: AppDependencies = {}) {
 
   app.get('/api/enterprise/meetings', authenticate, (req, res) => {
     const authUser = (req as express.Request & { user: AuthPayload }).user;
-    const rows = db
-      .prepare('SELECT * FROM meetings WHERE user_id = ? ORDER BY start_time ASC')
-      .all(authUser.userId);
-    res.json({ meetings: rows });
+    res.json({ meetings: store.listMeetings(authUser.userId) });
   });
 
   app.post('/api/enterprise/meetings', authenticate, (req, res) => {
@@ -495,38 +490,25 @@ export function createApp(deps: AppDependencies = {}) {
       oneThing: string;
     };
     const id = `mtg_${crypto.randomUUID().slice(0, 8)}`;
-    db.prepare('INSERT INTO meetings (id, user_id, title, start_time, one_thing) VALUES (?, ?, ?, ?, ?)').run(
+    store.createMeeting({
       id,
-      authUser.userId,
+      user_id: authUser.userId,
       title,
-      startTime,
-      oneThing
-    );
+      start_time: startTime,
+      one_thing: oneThing
+    });
     res.status(201).json({ id, title, startTime, oneThing, completed: 0 });
   });
 
   app.get('/api/enterprise/receipt/:paymentId', (req, res) => {
-    const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(req.params.paymentId) as
-      | {
-          id: string;
-          user_id: string;
-          plan_id: string;
-          currency: string;
-          amount: number;
-          company_name: string | null;
-          status: string;
-          created_at: string;
-        }
-      | undefined;
+    const payment = store.findPayment(req.params.paymentId);
 
     if (!payment) {
       res.status(404).json({ error: 'Receipt not found' });
       return;
     }
 
-    const user = db.prepare('SELECT email, name FROM users WHERE id = ?').get(payment.user_id) as
-      | { email: string; name: string }
-      | undefined;
+    const user = store.findUserById(payment.user_id);
 
     res.json({
       receipt: {

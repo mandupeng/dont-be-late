@@ -2,7 +2,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp, calculateRecommendedLeaveTime } from './index.js';
-import { db } from './db.js';
+import { store } from './db.js';
 
 describe("Don't Be Late API (Production Auth & Checkout)", () => {
   let server: http.Server;
@@ -88,9 +88,14 @@ describe("Don't Be Late API (Production Auth & Checkout)", () => {
   });
 
   it('redeems a gift coupon code for authenticated user', async () => {
-    db.prepare(
-      'INSERT OR REPLACE INTO gifts (code, plan_id, duration_months, sender_name) VALUES (?, ?, ?, ?)'
-    ).run('DBL-TEST-9999', 'personal_3m', 3, 'Friend');
+    store.upsertGift({
+      code: 'DBL-TEST-9999',
+      plan_id: 'personal_3m',
+      duration_months: 3,
+      sender_name: 'Friend',
+      recipient_email: null,
+      message: null
+    });
 
     const redeemRes = await fetch(`${baseUrl}/api/gifts/redeem`, {
       method: 'POST',
